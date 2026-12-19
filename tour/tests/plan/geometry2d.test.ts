@@ -38,3 +38,8 @@ test('a room can set its own view', () => {
   const eye = { x: 1, z: 1, yawDeg: 30, pitchDeg: 0 }
   expect(eyeFor(demo, { ...demo.rooms[0], eye })).toEqual(eye)
 })
+test('default view faces the windows', () => {
+  // win-bed is on the top wall, so stand at the bottom and look up the plan
+  const eye = eyeFor(demo, demo.rooms.find(r => r.id === 'bedroom')!)
+  expect(eye.z).toBeGreaterThan(2.2)
+})
