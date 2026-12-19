@@ -9,6 +9,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "earcut": "3.2.5",
     "polygon-clipping": "0.15.7",
     "three": "0.187.0",
     "zod": "4.6.7"
