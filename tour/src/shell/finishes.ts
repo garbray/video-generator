@@ -2,7 +2,7 @@ import type { MaterialKey } from './mesh'
 
 /** Base look of each material. The bake uses the same colours, so bounced light has the right tint. */
 export const FINISHES: Record<MaterialKey, { color: string; roughness: number; metalness?: number }> = {
-  wall: { color: '#f1eee8', roughness: 0.92 },
+  wall: { color: '#f3f1ed', roughness: 0.92 },
   ceiling: { color: '#f7f6f3', roughness: 0.95 },
   wood: { color: '#9c8164', roughness: 0.5 },
   tile: { color: '#ac9986', roughness: 0.35 },
@@ -14,5 +14,6 @@ export const FINISHES: Record<MaterialKey, { color: string; roughness: number; m
   ceramic: { color: '#f5f5f3', roughness: 0.1 },
   metal: { color: '#b9b6b0', roughness: 0.28, metalness: 1 },
   black: { color: '#17181a', roughness: 0.2 },
+  lamp: { color: '#fff3e0', roughness: 0.6 },
   cut: { color: '#33363b', roughness: 1 },
 }

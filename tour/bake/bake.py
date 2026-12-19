@@ -79,7 +79,11 @@ def setup_lights(scene, job):
     coords = nodes.new('ShaderNodeTexCoord')
     links.new(coords.outputs['Generated'], mapping.inputs['Vector'])
     links.new(mapping.outputs['Vector'], image.inputs['Vector'])
-    links.new(image.outputs['Color'], nodes['Background'].inputs['Color'])
+    tint = nodes.new('ShaderNodeVectorMath')
+    tint.operation = 'MULTIPLY'
+    links.new(image.outputs['Color'], tint.inputs[0])
+    links.new(tint.outputs['Vector'], nodes['Background'].inputs['Color'])
+    lamps = []
     world.cycles.sampling_method = 'MANUAL'
     world.cycles.sample_map_resolution = 2048
 
@@ -97,10 +101,22 @@ def setup_lights(scene, job):
         o.location = to_blender(p['centre']) - normal * (p['inset'] + 0.01)
         o.rotation_euler = normal.to_track_quat('-Z', 'Y').to_euler()
         scene.collection.objects.link(o)
-    return {'world': world, 'image': image, 'mapping': mapping, 'sun': sun}
+    for p in job['lamps']:
+        light = bpy.data.lights.new('lamp', 'AREA')
+        light.shape, light.size = 'DISK', 2 * p['radius']
+        light.energy, light.color = p['watts'], p['linear']
+        o = bpy.data.objects.new('lamp:' + p['room'], light)
+        o.location = to_blender(p['position'])
+        scene.collection.objects.link(o)
+        lamps.append(o)
+    return {'world': world, 'lamps': lamps, 'tint': tint, 'image': image, 'mapping': mapping, 'sun': sun}
 
 
 def set_light(lights, condition, skies, sky=True, sun=True):
+    """Ceiling lamps belong with the sky: both are baked whole, while the sun is baked as bounce only."""
+    for lamp in lights['lamps']:
+        lamp.hide_render = not sky
+    lights['tint'].inputs[1].default_value = condition['skyTint']
     image = bpy.data.images.load(os.path.abspath(skies[condition['id']]), check_existing=True)
     lights['image'].image = image
     lights['mapping'].inputs['Rotation'].default_value[2] = math.radians(condition['skyTurn'])
@@ -167,26 +183,61 @@ def render(scene, path, width, height, samples, fmt='HDR'):
     bpy.ops.render.render(write_still=True)
 
 
-def denoise(values, work):
-    """Runs the compositor's denoiser over an image; returns it unchanged in size and orientation."""
+def surface_normals(shell, res):
+    """Which way each texel's surface faces, from -1 to 1; zero where there is no surface."""
     scene = bpy.context.scene
+    target = bpy.data.images.new('normals', res, res, float_buffer=True, alpha=False)
+    target.colorspace_settings.name = 'Non-Color'
+    added = []
+    for material in shell.data.materials:
+        node = material.node_tree.nodes.new('ShaderNodeTexImage')
+        node.image = target
+        material.node_tree.nodes.active = node
+        added.append((material, node))
+    bpy.ops.object.select_all(action='DESELECT')
+    shell.select_set(True)
+    bpy.context.view_layer.objects.active = shell
+    scene.cycles.samples = 1
+    bpy.ops.object.bake(type='NORMAL', normal_space='OBJECT', margin=8, use_clear=True)
+    values = pixels(target).copy()
+    for material, node in added:
+        material.node_tree.nodes.remove(node)
+    bpy.data.images.remove(target)
+    return np.where(values.any(2, keepdims=True), values * 2 - 1, 0)
+
+
+def write_exr(values, path):
     res = values.shape[0]
-    source = bpy.data.images.new('noisy', res, res, float_buffer=True, alpha=False)
+    source = bpy.data.images.new('exr', res, res, float_buffer=True, alpha=False)
     source.colorspace_settings.name = 'Non-Color'
     source.pixels.foreach_set(np.dstack([values, np.ones((res, res), np.float32)]).astype(np.float32).ravel())
     source.update()
-    noisy = os.path.join(work, 'noisy.exr')
-    source.filepath_raw = noisy
+    source.filepath_raw = path
     source.file_format = 'OPEN_EXR'
     source.save()
+    bpy.data.images.remove(source)
+
+
+def denoise(values, normals, work):
+    """
+    Runs the compositor's denoiser over a lightmap; size and orientation stay the same. It is told which way
+    each texel faces and that every surface is plain, so it cannot mistake noise for a pattern on the wall.
+    """
+    scene = bpy.context.scene
+    res = values.shape[0]
+    plain = np.repeat(normals.any(2, keepdims=True), 3, axis=2).astype(np.float32)
+    read = {}
     tree = bpy.data.node_groups.new('denoise', 'CompositorNodeTree')
     tree.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')
-    read = tree.nodes.new('CompositorNodeImage')
-    read.image = bpy.data.images.load(noisy, check_existing=False)
-    read.image.colorspace_settings.name = 'Non-Color'
     clean = tree.nodes.new('CompositorNodeDenoise')
+    for socket, layer in (('Image', values), ('Albedo', plain), ('Normal', normals)):
+        path = os.path.join(work, socket.lower() + '.exr')
+        write_exr(layer, path)
+        read[socket] = tree.nodes.new('CompositorNodeImage')
+        read[socket].image = bpy.data.images.load(path, check_existing=False)
+        read[socket].image.colorspace_settings.name = 'Non-Color'
+        tree.links.new(read[socket].outputs[0], clean.inputs[socket])
     out = tree.nodes.new('NodeGroupOutput')
-    tree.links.new(read.outputs[0], clean.inputs[0])
     tree.links.new(clean.outputs[0], out.inputs[0])
     camera(scene)
     scene.compositing_node_group = tree
@@ -196,7 +247,7 @@ def denoise(values, work):
     result = bpy.data.images.load(path, check_existing=False)
     result.colorspace_settings.name = 'Non-Color'
     cleaned = pixels(result).copy()
-    for image in (source, read.image, result):
+    for image in [node.image for node in read.values()] + [result]:
         bpy.data.images.remove(image)
     bpy.data.node_groups.remove(tree)
     return np.maximum(cleaned, 0)
@@ -208,7 +259,8 @@ def main():
     parser.add_argument('job')
     parser.add_argument('out')
     parser.add_argument('--res', type=int, default=2048)
-    parser.add_argument('--samples', type=int, default=256)
+    parser.add_argument('--samples', type=int, default=128)
+    parser.add_argument('--draft', action='store_true', help='reuse the last sky pictures and take coarse panoramas')
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
     os.makedirs(args.out, exist_ok=True)
     with open(args.job) as f:
@@ -226,6 +278,7 @@ def main():
         filepath=os.path.abspath(os.path.join(args.out, 'shell.glb')), export_format='GLB', use_selection=False,
         export_texcoords=True, export_normals=True, export_yup=True, export_animations=False)
     lights = setup_lights(scene, job)
+    normals = surface_normals(shell, args.res)
 
     for condition in job['conditions']:
         name = condition['id']
@@ -236,7 +289,7 @@ def main():
             set_light(lights, condition, job['skies'], sky=False, sun=True)
             light = light + bake(shell, args.res, args.samples, {'INDIRECT'})
             log(f'{name}: sun bounce')
-        np.flipud(denoise(light, args.out)).astype('<f4').tofile(os.path.join(args.out, f'lightmap-{name}.f32'))
+        np.flipud(denoise(light, normals, args.out)).astype('<f4').tofile(os.path.join(args.out, f'lightmap-{name}.f32'))
         log(f'{name}: denoised')
 
         set_light(lights, condition, job['skies'])
@@ -244,10 +297,16 @@ def main():
         probe = camera(scene)
         for p in job['probes']:
             probe.location = to_blender(p['position'])
-            render(scene, os.path.join(args.out, f"env-{name}-{p['room']}.hdr"), 512, 256, args.samples)
+            render(scene, os.path.join(args.out, f"env-{name}-{p['room']}.hdr"), 512, 256, 24 if args.draft else 192)
         scene.cycles.use_denoising = False
         shell.hide_render = True
-        render(scene, os.path.join(args.out, f'sky-{name}.hdr'), 4096, 2048, 4)
+        for lamp in lights['lamps']:
+            lamp.hide_render = True
+        scene.render.filter_size = 0.6
+        view = os.path.join(args.out, f'sky-{name}.hdr')
+        if not (args.draft and os.path.exists(view)):
+            render(scene, view, 6144, 3072, 8)
+        scene.render.filter_size = 1.5
         shell.hide_render = False
         log(f'{name}: panoramas')
 

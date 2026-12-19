@@ -81,12 +81,19 @@ def sample(image, where):
 
 
 lights = b.setup_lights(scene, job)
+normals = b.surface_normals(shell, RES)
+floor_normal = normals[tuple(texels('floor:living').T[::-1])].mean(0)
+check('floors are known to face up', floor_normal[2] > 0.95, f'{floor_normal.round(2)}')
 day = job['conditions'][0]
 b.set_light(lights, day, job['skies'], sky=True, sun=False)
+lamplit = sample(b.bake(shell, RES, SAMPLES, {'DIRECT', 'INDIRECT'}), texels('floor:hall')).mean()
+for lamp in lights['lamps']:
+    lamp.hide_render = True
 sky = b.bake(shell, RES, SAMPLES, {'DIRECT', 'INDIRECT'})
 near = sample(sky, texels('floor:living', lambda p: 1.5 < p[0] < 3.7 and 0.4 < p[2] < 1.2)).mean()
 hall = sample(sky, texels('floor:hall')).mean()
 check('light falls off away from the windows', near > 2 * hall > 0, f'{near:.3f} vs {hall:.3f}')
+check('the ceiling lamp lights the hall', lamplit > 1.25 * hall, f'{lamplit:.3f} vs {hall:.3f}')
 
 b.set_light(lights, day, job['skies'], sky=False, sun=True)
 floor = texels('floor:living')
@@ -99,7 +106,10 @@ check('direct sun is left out of the bake', whole[lit].mean() > 5 * bounce[lit].
 with tempfile.TemporaryDirectory() as work:
     noisy = np.random.default_rng(1).random((RES, RES, 3)).astype(np.float32) * 0.2
     noisy[: RES // 2] += 1
-    clean = b.denoise(noisy, work)
+    flat = np.zeros_like(noisy)
+    flat[..., 2] = 1
+    clean = b.denoise(noisy, flat, work)
+    check('denoiser leaves dim surfaces smooth', clean[-64:].std() < noisy[-64:].std() / 10, f'{noisy[-64:].std():.4f} -> {clean[-64:].std():.4f}')
     check('denoiser keeps orientation and level', clean[:64].mean() > 1 and clean[-64:].mean() < 0.2 and abs(clean.mean() - noisy.mean()) < 0.03,
           f'{clean[:64].mean():.2f} {clean[-64:].mean():.2f}')
 

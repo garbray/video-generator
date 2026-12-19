@@ -3,7 +3,7 @@ import { rotate } from '../nav/collide'
 import { signedArea, type MultiPolygon } from '../plan/polygon'
 
 export type MaterialKey =
-  | 'wall' | 'ceiling' | 'wood' | 'tile' | 'trim' | 'door' | 'glass' | 'cabinet' | 'counter' | 'ceramic' | 'metal' | 'black' | 'cut'
+  | 'wall' | 'ceiling' | 'wood' | 'tile' | 'trim' | 'door' | 'glass' | 'cabinet' | 'counter' | 'ceramic' | 'metal' | 'black' | 'lamp' | 'cut'
 
 export interface MeshPart {
   name: string

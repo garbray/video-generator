@@ -1,5 +1,5 @@
 import {
-  BackSide, Color, DirectionalLight, EquirectangularReflectionMapping, LinearFilter, Mesh, MeshBasicMaterial, PMREMGenerator,
+  BackSide, CanvasTexture, Color, DirectionalLight, EquirectangularReflectionMapping, LinearFilter, Mesh, MeshBasicMaterial, PMREMGenerator,
   RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, type MeshStandardMaterial, type Texture,
 } from 'three'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
@@ -16,6 +16,19 @@ export function reflectionsOnly(material: MeshStandardMaterial, chunk: string) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', chunk.replace(AMBIENT_FROM_PANORAMA, ''))
   }
   material.customProgramCacheKey = () => 'reflections-only'
+}
+
+/** Phones get the view at half size, a quarter of the memory. */
+async function loadSky(url: string, small: boolean): Promise<Texture> {
+  const texture = await new TextureLoader().loadAsync(url)
+  if (!small) return texture
+  const image = texture.image as HTMLImageElement
+  const canvas = document.createElement('canvas')
+  canvas.width = image.width / 2
+  canvas.height = image.height / 2
+  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
+  texture.dispose()
+  return new CanvasTexture(canvas)
 }
 
 interface Loaded { lightmap: Texture; sky: Texture; envs: Map<string, Texture> }
@@ -106,7 +119,7 @@ export class LightingRig {
     const hdr = new HDRLoader()
     const [lightmap, sky, ...envs] = await Promise.all([
       images.loadAsync(this.url(c.lightmap)),
-      images.loadAsync(this.url(c.sky)),
+      loadSky(this.url(c.sky), this.stage.phone),
       ...Object.entries(c.envs).map(async ([room, path]) => {
         const image = await hdr.loadAsync(this.url(path))
         image.mapping = EquirectangularReflectionMapping

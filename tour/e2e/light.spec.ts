@@ -24,10 +24,19 @@ const radiance = (page: Page, at: [number, number, number], yaw: number, pitch: 
     return sum.map(s => s / (n * n))
   }, [at, yaw, pitch] as const)
 
-const average = async (page: Page) => {
-  const c = await radiance(page, [4.9, 1.6, 3.9], 0.9, 0)
-  return c[0] / c[2]
-}
+/** Red over blue across the whole view. */
+const average = (page: Page) =>
+  page.evaluate(() => {
+    const { stage } = window.__tour!
+    stage.render()
+    const gl = stage.renderer.getContext()
+    const [w, h] = [gl.drawingBufferWidth, gl.drawingBufferHeight]
+    const px = new Uint8Array(w * h * 4)
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    let [r, b] = [0, 0]
+    for (let i = 0; i < px.length; i += 4) { r += px[i]; b += px[i + 2] }
+    return r / b
+  })
 
 test('golden hour warms the room and daylight restores it', async ({ page }) => {
   await openTour(page)

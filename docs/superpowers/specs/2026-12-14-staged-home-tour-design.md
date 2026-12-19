@@ -103,7 +103,7 @@ and adds staging and lighting generation per listing.
 - Lighting bakes run in headless Blender. Measured 2026-12-19 on the dev machine
   (Ryzen 7 6800H, CPU only; Blender finds no usable GPU): a 1024 px two-pass
   bake of a 9 x 7 m test shell took 44 s at 256 samples, and a 512 x 256 room
-  panorama 12.5 s. Estimated about 3 min per lighting condition at 2048 px, so
+  panorama 12.5 s. Measured about 10 min per lighting condition at 2048 px, so
   no GPU is needed for Phase 1.
 - Free furniture is the thin spot. Poly Haven has usable chairs, tables,
   cabinets and plants, but its sofas are ornate period pieces and it has no

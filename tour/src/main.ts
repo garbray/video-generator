@@ -1,5 +1,5 @@
 import { DirectionalLight, HemisphereLight, Plane, Raycaster, Vector2, Vector3 } from 'three'
-import { buildShell } from './shell/buildShell'
+import { buildCore, buildShell } from './shell/buildShell'
 import type { Plan } from './plan/schema'
 import { parseLighting } from './lighting'
 import { fetchJson, loadTour, type Tour } from './tour'
@@ -91,6 +91,7 @@ async function openBuilding(stage: Stage, plan: Plan, tour: Tour, url: (path: st
     Building.fromBake(url(tour.shell), parts.filter(p => p.material === 'glass')),
     fetchJson(url(tour.lighting)).then(parseLighting),
   ])
+  building.addCore(buildCore(plan))
   const textures = building.loadTextures(path => new URL(`textures/${path}`, document.baseURI).href, stage.phone ? 4 : 8)
   const rig = new LightingRig(stage, plan, lighting, url)
   rig.onChange = (lightmap, intensity) => building.applyLight(rig, lightmap, intensity)

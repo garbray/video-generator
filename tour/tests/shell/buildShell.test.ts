@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { buildShell, type MeshPart } from '../../src/shell/buildShell'
+import { buildCore, buildShell, type MeshPart } from '../../src/shell/buildShell'
 import { buildFixture } from '../../src/shell/fixtures'
 import { roomAt } from '../../src/plan/geometry2d'
 import { rotate } from '../../src/nav/collide'
@@ -104,4 +104,48 @@ test('neighbouring triangles share vertices, so the lightmap keeps faces whole',
   const floor = shell.find(p => p.name === 'floor:living')!
   const keys = Array.from({ length: floor.positions.length / 3 }, (_, i) => floor.positions.slice(i * 3, i * 3 + 3).join())
   expect(new Set(keys).size).toBe(keys.length)
+})
+
+test('rooms without daylight of their own get a ceiling lamp', () => {
+  const lamps = shell.filter(p => p.material === 'lamp').map(p => p.name)
+  expect(lamps).toEqual(['lamp:hall', 'lamp:bathroom'])
+  expect(bounds(shell.filter(p => p.name === 'lamp:hall'), 1)[1]).toBeCloseTo(2.6, 4)
+})
+test('the core stays inside the walls and leaves openings clear', () => {
+  const core = buildCore(demo)
+  expect(bounds(core, 0)[0]).toBeGreaterThan(-0.12)
+  expect(hits(core.filter(p => p.name.startsWith('wall:')), 2.61, 1.4, 0.2)).toBe(false)
+  expect(hits(core.filter(p => p.name.startsWith('wall:')), 2.61, 0.3, 0.2)).toBe(true)
+})
+test('each wall face is one connected surface, so its baked light has no seams', () => {
+  // Two triangles belong together only when they share a whole edge, as in Blender's unwrap.
+  const p = shell.find(p => p.name === 'wall:bedroom')!
+  const root = Array.from({ length: p.indices.length / 3 }, (_, i) => i)
+  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])))
+  const edges = new Map<string, number>()
+  root.forEach((_, t) => {
+    const v = p.indices.subarray(t * 3, t * 3 + 3)
+    for (let k = 0; k < 3; k++) {
+      const edge = [v[k], v[(k + 1) % 3]].sort((a, b) => a - b).join()
+      const other = edges.get(edge)
+      if (other === undefined) edges.set(edge, t)
+      else root[find(t)] = find(other)
+    }
+  })
+  const planes = new Map<string, { islands: Set<number>; along: number[] }>()
+  root.forEach((_, t) => {
+    for (const v of p.indices.subarray(t * 3, t * 3 + 3)) {
+      const [x, , z] = p.positions.subarray(v * 3, v * 3 + 3)
+      const [nx, ny, nz] = p.normals.subarray(v * 3, v * 3 + 3)
+      if (Math.abs(ny) > 0.5) continue
+      const key = [nx, nz, x * nx + z * nz].map(n => n.toFixed(3)).join()
+      const plane = planes.get(key) ?? { islands: new Set(), along: [] }
+      planes.set(key, plane)
+      plane.islands.add(find(t))
+      plane.along.push(x * nz - z * nx)
+    }
+  })
+  const long = [...planes.values()].filter(({ along }) => Math.max(...along) - Math.min(...along) > 1)
+  expect(long).toHaveLength(4)
+  for (const { islands } of long) expect(islands.size).toBe(1)
 })

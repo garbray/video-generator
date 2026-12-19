@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial, RepeatWrapping, ShaderChunk, SRGBColorSpace, TextureLoader,
-  type Object3D, type Texture,
+  MeshBasicMaterial, type Object3D, type Texture,
 } from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -29,6 +29,8 @@ const TEXTURED: Partial<Record<MaterialKey, number>> = { wood: 1.7, tile: 1.9 }
 /** The empty flat. Each mesh is named after its part and knows its room and material key. */
 export class Building {
   readonly group = new Group()
+  private surfaces: Surface[] = []
+  private core: Mesh[] = []
   private materials = new Map<string, MeshStandardMaterial>()
 
   /** Built in the browser from the plan; unlit. */
@@ -54,7 +56,7 @@ export class Building {
     return building
   }
 
-  get meshes(): Surface[] { return this.group.children as Surface[] }
+  get meshes(): Surface[] { return this.surfaces }
 
   private add(mesh: Mesh, name: string, key: MaterialKey, room: string | null) {
     mesh.name = name
@@ -62,7 +64,19 @@ export class Building {
     mesh.material = this.material(key, room)
     mesh.castShadow = mesh.receiveShadow = key !== 'glass'
     if (key === 'glass') mesh.renderOrder = 2
+    this.surfaces.push(mesh as Surface)
     this.group.add(mesh)
+  }
+
+  /** Backing that stops hairline gaps between wall pieces from showing the sky. */
+  addCore(parts: MeshPart[]) {
+    const material = new MeshBasicMaterial({ color: '#77736c' })
+    for (const part of parts) {
+      const mesh = new Mesh(toGeometry(part), material)
+      mesh.castShadow = true
+      this.core.push(mesh)
+      this.group.add(mesh)
+    }
   }
 
   private material(key: MaterialKey, room: string | null): MeshStandardMaterial {
@@ -71,6 +85,7 @@ export class Building {
     if (material) return material
     const { color, roughness, metalness = 0 } = FINISHES[key]
     material = new MeshStandardMaterial({ color, roughness, metalness, name: key })
+    if (key === 'lamp') { material.emissive.set(color); material.emissiveIntensity = 0.9 }
     if (key === 'glass') Object.assign(material, { transparent: true, opacity: 0.05, depthWrite: false, side: 2 })
     else if (GLOSSY.has(key)) reflectionsOnly(material, ShaderChunk.lights_fragment_maps)
     material.userData = { key, room }
@@ -101,13 +116,15 @@ export class Building {
   applyLight(rig: LightingRig, lightmap: Texture, intensity: number) {
     for (const material of this.materials.values()) {
       const { key, room } = material.userData
-      if (key !== 'glass') Object.assign(material, { lightMap: lightmap, lightMapIntensity: intensity })
+      if (key !== 'glass' && key !== 'lamp') Object.assign(material, { lightMap: lightmap, lightMapIntensity: intensity })
       if (GLOSSY.has(key) && room) material.envMap = rig.envFor(room)
       material.needsUpdate = true
     }
   }
 
   setCeilingVisible(visible: boolean) {
+    for (const mesh of this.core) mesh.visible = visible
+    for (const mesh of this.meshes) if (mesh.userData.key === 'lamp') mesh.visible = visible
     for (const mesh of this.meshes) if (mesh.name.startsWith('ceiling:')) mesh.visible = visible
   }
 }

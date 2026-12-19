@@ -1,8 +1,8 @@
-import { doorSides, openingPolygon, wallPolygon } from '../plan/geometry2d'
+import { centroid, doorSides, openingPolygon, wallPolygon } from '../plan/geometry2d'
 import { difference, intersection, multiArea, pointInPolygon, union, type MultiPolygon } from '../plan/polygon'
-import { sides, wallPoint, type Door, type Plan, type Vec2, type Wall, type Window } from '../plan/schema'
+import { sides, wallPoint, type Door, type Plan, type RoomType, type Vec2, type Wall, type Window } from '../plan/schema'
 import { buildFixture } from './fixtures'
-import { MeshBuilder, orientedRings, type MaterialKey, type MeshPart, type V3 } from './mesh'
+import { MeshBuilder, orientedRings, superellipse, type MaterialKey, type MeshPart, type V3 } from './mesh'
 
 export type { MaterialKey, MeshPart } from './mesh'
 
@@ -12,6 +12,11 @@ const FRAME = { width: 0.05, depth: 0.06 }
 const MAX_PANE = 1.1
 const DOOR_LEAF = 0.04
 const DOOR_ANGLE = 88
+
+/** Rooms that rarely have daylight of their own. */
+const LAMP_ROOMS: RoomType[] = ['hall', 'entry', 'bathroom', 'laundry', 'closet']
+export const LAMP = { radius: 0.17, depth: 0.07 }
+export const lampRooms = (plan: Plan) => plan.rooms.filter(r => LAMP_ROOMS.includes(r.type))
 
 /** One straight stretch of wall face, seen from a single room (null: from outside). */
 interface Face { a: Vec2; b: Vec2; normal: Vec2; room: string | null }
@@ -43,8 +48,10 @@ export function buildShell(plan: Plan, { cutHeight }: { cutHeight?: number } = {
     return { from, to, shape: difference(solid, union(active.map(o => o.shape))) }
   })
 
+  const sliced = slices.map(slice => faces(plan, slice.shape))
+  const ends = sliced.flat().flatMap(f => [f.a, f.b])
   slices.forEach((slice, i) => {
-    for (const face of faces(plan, slice.shape))
+    for (const face of sliced[i].flatMap(f => splitFace(f, ends)))
       wallPart(face.room).quad(
         [face.a[0], slice.from, face.a[1]], [face.b[0], slice.from, face.b[1]],
         [face.b[0], slice.to, face.b[1]], [face.a[0], slice.to, face.a[1]], [face.normal[0], 0, face.normal[1]])
@@ -60,6 +67,13 @@ export function buildShell(plan: Plan, { cutHeight }: { cutHeight?: number } = {
     if (!cut) part(`ceiling:${r.id}`, 'ceiling', r.id).flat(difference([[r.polygon]], slices.at(-1)!.shape), plan.ceiling, false)
   }
 
+  if (!cut) for (const r of lampRooms(plan)) {
+    const [x, z] = centroid(r.polygon)
+    const ring = (radius: number, drop: number) => superellipse(x, z, radius, radius, plan.ceiling - drop)
+    part(`lamp:${r.id}`, 'lamp', r.id).loft(
+      [ring(0.16, 0), ring(LAMP.radius, 0.012), ring(LAMP.radius, 0.04), ring(0.15, 0.058), ring(0.09, 0.068), ring(0.03, LAMP.depth)].reverse())
+  }
+
   addSkirting(plan, slices[0].shape, room => part(`trim:${room}`, 'trim', room))
   const found = [...parts.values()]
   for (const d of plan.doors) found.push(...doorParts(plan, d, top))
@@ -71,8 +85,39 @@ export function buildShell(plan: Plan, { cutHeight }: { cutHeight?: number } = {
   return cut ? all.filter(p => !overshoots(p, top)) : all
 }
 
+/** A slightly smaller copy of the walls, floor and ceiling. Hidden inside them, it stops hairline gaps from showing the sky. */
+export function buildCore(plan: Plan, gap = 0.01): MeshPart[] {
+  const parts = buildShell({
+    ...plan,
+    fixtures: [],
+    walls: plan.walls.map(w => ({ ...w, thickness: w.thickness - 2 * gap })),
+    doors: plan.doors.map(d => ({ ...d, width: d.width + 2 * gap, height: d.height + gap })),
+    windows: plan.windows.map(w => ({ ...w, width: w.width + 2 * gap, sill: w.sill - gap, height: w.height + 2 * gap })),
+  }).filter(p => p.material === 'wall')
+  const slab = new MeshBuilder('slab', 'wall', null)
+  const outline = union([...plan.walls.map(wallPolygon), ...plan.rooms.map(r => r.polygon)])
+  slab.flat(outline, -gap, true)
+  slab.flat(outline, plan.ceiling + gap, false)
+  return [...parts, slab.build()]
+}
+
 const wallOf = (plan: Plan, o: Door | Window): Wall => plan.walls.find(w => w.id === o.wall)!
 const opening = (plan: Plan, o: Door | Window) => openingPolygon(wallOf(plan, o), o)
+
+/** Cuts a face wherever another slice's face ends on its line, so the slices share whole edges and no hairline gaps open. */
+function splitFace(face: Face, points: Vec2[]): Face[] {
+  const [dx, dz] = [face.b[0] - face.a[0], face.b[1] - face.a[1]]
+  const length = Math.hypot(dx, dz)
+  const stops: { t: number; p: Vec2 }[] = []
+  for (const p of points) {
+    const [x, z] = [p[0] - face.a[0], p[1] - face.a[1]]
+    const t = (x * dx + z * dz) / length
+    if (t < 1e-4 || t > length - 1e-4 || Math.abs(x * dz - z * dx) / length > 1e-5) continue
+    if (!stops.some(s => Math.abs(s.t - t) < 1e-4)) stops.push({ t, p })
+  }
+  const corners = [face.a, ...stops.sort((m, n) => m.t - n.t).map(s => s.p), face.b]
+  return corners.slice(1).map((b, i) => ({ ...face, a: corners[i], b }))
+}
 
 function overshoots(part: MeshPart, top: number) {
   for (let i = 1; i < part.positions.length; i += 3) if (part.positions[i] > top + 1e-5) return true

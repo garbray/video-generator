@@ -22,6 +22,8 @@ test('the job lists window portals facing in and a probe per room', () => {
   const north = job.portals.find(p => p.id === 'win-living-n')!
   expect(north.centre).toEqual([2.6, 1.4, 0])
   expect(north.normal[2]).toBeCloseTo(1)
+  expect(job.lamps.map(l => l.room)).toEqual(['hall', 'bathroom'])
+  expect(job.lamps[0].position[1]).toBeLessThan(2.6)
   expect(job.probes.map(p => p.room)).toEqual(['living', 'kitchen', 'hall', 'bedroom', 'bathroom'])
 })
 test('light survives encoding', () => {

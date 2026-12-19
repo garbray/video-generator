@@ -4,11 +4,11 @@
     {
       "id": "day",
       "label": "Daylight",
-      "exposure": 1,
+      "exposure": 2.3,
       "lightmap": "lightmap-day.webp",
-      "lightmapScale": 2.6457605361938477,
+      "lightmapScale": 2.624593734741211,
       "sky": "sky-day.webp",
-      "skyScale": 6.927059173583984,
+      "skyScale": 7.077647399902344,
       "sun": {
         "direction": [
           -0.7198463103929541,
@@ -16,7 +16,7 @@
           -0.26200263022938514
         ],
         "color": "#fff4e5",
-        "intensity": 4
+        "intensity": 3.2
       },
       "envs": {
         "living": "env-day-living.hdr",
@@ -29,19 +29,19 @@
     {
       "id": "golden",
       "label": "Golden hour",
-      "exposure": 1,
+      "exposure": 2,
       "lightmap": "lightmap-golden.webp",
-      "lightmapScale": 1.712068796157837,
+      "lightmapScale": 1.8824089765548706,
       "sky": "sky-golden.webp",
-      "skyScale": 3.356862783432007,
+      "skyScale": 4.705882358551025,
       "sun": {
         "direction": [
           -0.08630754905046073,
           0.13917310096006544,
           -0.9864997997699047
         ],
-        "color": "#ffb072",
-        "intensity": 3
+        "color": "#ffc08a",
+        "intensity": 4
       },
       "envs": {
         "living": "env-golden-living.hdr",

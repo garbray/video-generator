@@ -21,7 +21,7 @@ function level(values: Float32Array, share: number): number {
 
 async function writeWebp(values: Float32Array, width: number, height: number, scale: number, quality: number, file: string) {
   const bytes = Uint8Array.from(values, v => encodeLight(v, scale))
-  await sharp(bytes, { raw: { width, height, channels: 3 } }).webp({ quality, smartSubsample: true, effort: 6 }).toFile(`${to}/${file}`)
+  await sharp(bytes, { raw: { width, height, channels: 3 } }).webp(quality === 100 ? { lossless: true, effort: 5 } : { quality, smartSubsample: true, effort: 5 }).toFile(`${to}/${file}`)
 }
 
 const conditions: Condition[] = []
@@ -30,14 +30,14 @@ for (const c of job.conditions) {
   const light = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4)
   const side = Math.sqrt(light.length / 3)
   const lightmapScale = level(light, 0.001)
-  await writeWebp(light, side, side, lightmapScale, 92, `lightmap-${c.id}.webp`)
+  await writeWebp(light, side, side, lightmapScale, 100, `lightmap-${c.id}.webp`)
 
   const hdr = new HDRLoader().setDataType(FloatType).parse(new Uint8Array(readFileSync(`${from}/sky-${c.id}.hdr`)).buffer)!
   const rgba = hdr.data as Float32Array
   const sky = new Float32Array((rgba.length / 4) * 3)
   for (let i = 0; i < rgba.length / 4; i++) sky.set(rgba.subarray(i * 4, i * 4 + 3), i * 3)
   const skyScale = level(sky, 0.005)
-  await writeWebp(sky, hdr.width!, hdr.height!, skyScale, 80, `sky-${c.id}.webp`)
+  await writeWebp(sky, hdr.width!, hdr.height!, skyScale, 86, `sky-${c.id}.webp`)
 
   const envs: Record<string, string> = {}
   for (const { room } of job.probes) {
