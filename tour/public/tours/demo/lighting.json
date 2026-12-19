@@ -1,0 +1,55 @@
+{
+  "defaultCondition": "day",
+  "conditions": [
+    {
+      "id": "day",
+      "label": "Daylight",
+      "exposure": 1,
+      "lightmap": "lightmap-day.webp",
+      "lightmapScale": 2.6457605361938477,
+      "sky": "sky-day.webp",
+      "skyScale": 6.927059173583984,
+      "sun": {
+        "direction": [
+          -0.7198463103929541,
+          0.6427876096865393,
+          -0.26200263022938514
+        ],
+        "color": "#fff4e5",
+        "intensity": 4
+      },
+      "envs": {
+        "living": "env-day-living.hdr",
+        "kitchen": "env-day-kitchen.hdr",
+        "hall": "env-day-hall.hdr",
+        "bedroom": "env-day-bedroom.hdr",
+        "bathroom": "env-day-bathroom.hdr"
+      }
+    },
+    {
+      "id": "golden",
+      "label": "Golden hour",
+      "exposure": 1,
+      "lightmap": "lightmap-golden.webp",
+      "lightmapScale": 1.712068796157837,
+      "sky": "sky-golden.webp",
+      "skyScale": 3.356862783432007,
+      "sun": {
+        "direction": [
+          -0.08630754905046073,
+          0.13917310096006544,
+          -0.9864997997699047
+        ],
+        "color": "#ffb072",
+        "intensity": 3
+      },
+      "envs": {
+        "living": "env-golden-living.hdr",
+        "kitchen": "env-golden-kitchen.hdr",
+        "hall": "env-golden-hall.hdr",
+        "bedroom": "env-golden-bedroom.hdr",
+        "bathroom": "env-golden-bathroom.hdr"
+      }
+    }
+  ]
+}

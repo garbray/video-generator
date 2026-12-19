@@ -33,6 +33,7 @@ export class MeshBuilder {
   private normals: number[] = []
   private uvs: number[] = []
   private indices: number[] = []
+  private seen = new Map<string, number>()
 
   constructor(readonly name: string, readonly material: MaterialKey, readonly room: string | null, private pose = ORIGIN) {}
 
@@ -44,7 +45,12 @@ export class MeshBuilder {
     const uv = ay >= ax && ay >= az ? [p[0], p[2]] : ax > az ? [p[2], p[1]] : [p[0], p[1]]
     const [px, pz] = rotate(p[0], p[2], this.pose.rot)
     const [nx, nz] = rotate(n[0], n[2], this.pose.rot)
-    this.positions.push(px + this.pose.x, p[1] + this.pose.y, pz + this.pose.z)
+    const at: V3 = [px + this.pose.x, p[1] + this.pose.y, pz + this.pose.z]
+    const key = [...at, nx, n[1], nz].map(v => Math.round(v * 1e5)).join()
+    const known = this.seen.get(key)
+    if (known !== undefined) return known
+    this.seen.set(key, this.positions.length / 3)
+    this.positions.push(...at)
     this.normals.push(nx, n[1], nz)
     this.uvs.push(uv[0], uv[1])
     return this.positions.length / 3 - 1

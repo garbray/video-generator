@@ -100,3 +100,8 @@ test.each(demo.fixtures)('$id stays in its footprint and on the floor', f => {
       expect(Math.abs(z)).toBeLessThanOrEqual(f.d / 2 + 1e-4)
     }
 })
+test('neighbouring triangles share vertices, so the lightmap keeps faces whole', () => {
+  const floor = shell.find(p => p.name === 'floor:living')!
+  const keys = Array.from({ length: floor.positions.length / 3 }, (_, i) => floor.positions.slice(i * 3, i * 3 + 3).join())
+  expect(new Set(keys).size).toBe(keys.length)
+})

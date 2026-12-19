@@ -1,0 +1,8 @@
+{
+  "conditions": [
+    { "id": "day", "label": "Daylight", "sky": "docklands_01", "skyTurn": 0, "skyStrength": 2.5, "skyView": 0.4, "exposure": 1,
+      "sun": { "azimuth": 200, "elevation": 40, "color": "#fff4e5", "intensity": 4 } },
+    { "id": "golden", "label": "Golden hour", "sky": "sunset_jhbcentral", "skyTurn": 0, "skyStrength": 2, "skyView": 0.5, "exposure": 1,
+      "sun": { "azimuth": 265, "elevation": 8, "color": "#ffb072", "intensity": 3 } }
+  ]
+}

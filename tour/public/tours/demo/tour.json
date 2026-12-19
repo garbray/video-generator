@@ -2,8 +2,8 @@
   "version": 1,
   "id": "demo",
   "plan": "plan.json",
-  "shell": null,
-  "lighting": null,
+  "shell": "shell.glb",
+  "lighting": "lighting.json",
   "catalog": null,
   "layouts": [],
   "photos": []

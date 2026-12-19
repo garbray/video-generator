@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "bake:tour": "tools/bake-tour.sh"
   },
   "dependencies": {
     "earcut": "3.2.5",
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",

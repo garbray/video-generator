@@ -1,17 +1,19 @@
 import { DirectionalLight, HemisphereLight, Plane, Raycaster, Vector2, Vector3 } from 'three'
 import { buildShell } from './shell/buildShell'
 import type { Plan } from './plan/schema'
-import { loadTour } from './tour'
+import { parseLighting } from './lighting'
+import { fetchJson, loadTour, type Tour } from './tour'
 import { Chrome, showError } from './ui/chrome'
-import { el, save } from './ui/dom'
+import { el, icon, save } from './ui/dom'
 import './ui/style.css'
 import { Building } from './view/building'
 import { Input, type Ndc } from './view/input'
+import { LightingRig } from './view/lighting'
 import { Player } from './view/player'
 import { Stage } from './view/stage'
 
 declare global {
-  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan } }
+  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null } }
 }
 
 const FOV = { min: 35, max: 75 }
@@ -24,15 +26,13 @@ async function main() {
     showError(app, 'This browser cannot show the tour', 'It needs WebGL 2. Turn on hardware acceleration or open the link in another browser.')
     return
   }
-  const { plan } = await loadTour(new URLSearchParams(location.search).get('tour') ?? 'demo')
+  const { tour, plan, url } = await loadTour(new URLSearchParams(location.search).get('tour') ?? 'demo')
 
   const touch = matchMedia('(pointer: coarse)').matches
   const canvas = el('canvas', { tabindex: 0, 'aria-label': `3D walkthrough of ${plan.name}. Move with W A S D, drag to look around.` })
   app.prepend(el('div', { class: 'view' }, canvas))
   const stage = new Stage(canvas, touch)
-  const building = new Building(buildShell(plan))
-  stage.scene.add(building.group)
-  addPreviewLight(stage)
+  const { building, rig } = await openBuilding(stage, plan, tour, url)
 
   const player = new Player(plan)
   const input = new Input(canvas)
@@ -62,6 +62,7 @@ async function main() {
     const p = floorPoint(stage, building, at)
     if (p) player.walkTo({ x: p.x, z: p.z })
   }
+  if (rig) addLightSwitch(chrome, rig)
   addEventListener('keydown', e => { if (e.key === 'Escape' && !chrome.closeMenus()) player.stop() })
 
   stage.onFrame(dt => {
@@ -71,10 +72,53 @@ async function main() {
   })
 
   player.goTo(plan.rooms.find(r => r.type === 'living')?.id ?? plan.rooms[0].id)
-  if (import.meta.env.DEV) window.__tour = { stage, player, plan }
+  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig }
   stage.start()
   loading.remove()
   app.dataset.ready = ''
+}
+
+/** The baked flat when there is one; otherwise the same geometry under a simple light. */
+async function openBuilding(stage: Stage, plan: Plan, tour: Tour, url: (path: string) => string) {
+  const parts = buildShell(plan)
+  if (!tour.shell || !tour.lighting) {
+    const building = Building.fromParts(parts)
+    stage.scene.add(building.group)
+    addPreviewLight(stage)
+    return { building, rig: null }
+  }
+  const [building, lighting] = await Promise.all([
+    Building.fromBake(url(tour.shell), parts.filter(p => p.material === 'glass')),
+    fetchJson(url(tour.lighting)).then(parseLighting),
+  ])
+  const textures = building.loadTextures(path => new URL(`textures/${path}`, document.baseURI).href, stage.phone ? 4 : 8)
+  const rig = new LightingRig(stage, plan, lighting, url)
+  rig.onChange = (lightmap, intensity) => building.applyLight(rig, lightmap, intensity)
+  stage.onQuality = () => rig.sizeShadow()
+  await Promise.all([textures, rig.setCondition(lighting.defaultCondition)])
+  stage.scene.add(building.group)
+  return { building, rig }
+}
+
+/** One button that offers whichever light is not showing. */
+function addLightSwitch(chrome: Chrome, rig: LightingRig) {
+  if (rig.conditions.length < 2) return
+  const next = () => rig.conditions.find(c => c.id !== rig.condition)!
+  const button = chrome.button('sunset', next().label, async () => {
+    button.disabled = true
+    try {
+      await rig.setCondition(next().id)
+      const label = next().label
+      button.replaceChildren(icon(rig.condition === 'day' ? 'sunset' : 'sun'))
+      button.setAttribute('aria-label', label)
+      button.title = label
+    } catch {
+      chrome.toast('That light could not be loaded. Try again.')
+    } finally {
+      button.disabled = false
+    }
+  })
+  chrome.topRight.prepend(button)
 }
 
 /** Where a click meets the floor, unless a wall is in the way. */

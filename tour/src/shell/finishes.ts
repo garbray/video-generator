@@ -4,8 +4,8 @@ import type { MaterialKey } from './mesh'
 export const FINISHES: Record<MaterialKey, { color: string; roughness: number; metalness?: number }> = {
   wall: { color: '#f1eee8', roughness: 0.92 },
   ceiling: { color: '#f7f6f3', roughness: 0.95 },
-  wood: { color: '#b08d68', roughness: 0.5 },
-  tile: { color: '#cfcbc4', roughness: 0.35 },
+  wood: { color: '#9c8164', roughness: 0.5 },
+  tile: { color: '#ac9986', roughness: 0.35 },
   trim: { color: '#f4f2ee', roughness: 0.55 },
   door: { color: '#efece6', roughness: 0.5 },
   glass: { color: '#ffffff', roughness: 0 },
