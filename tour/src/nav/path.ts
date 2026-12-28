@@ -101,6 +101,27 @@ export function reachableRooms(plan: Plan, obs: Box[], from: Point): Set<string>
   return rooms
 }
 
+/** Per room: free floor cells, and how many of them a walker starting at `from` can reach. */
+export function reachableShare(plan: Plan, obs: Box[], from: Point): Map<string, { reached: number; free: number }> {
+  const g = gridFor(plan)
+  const free = walkable(g, obs)
+  const share = new Map(plan.rooms.map(r => [r.id, { reached: 0, free: 0 }]))
+  free.forEach((f, cell) => { if (f) share.get(g.rooms[cell]!)!.free++ })
+  const start = nearestCell(g, free, from)
+  if (start < 0) return share
+  const queue = [start]
+  free[start] = 2
+  while (queue.length) {
+    const cell = queue.pop()!
+    share.get(g.rooms[cell]!)!.reached++
+    for (const next of neighbours4(g, free, cell)) {
+      free[next] = 2
+      queue.push(next)
+    }
+  }
+  return share
+}
+
 function neighbours4(g: Grid, free: Uint8Array, cell: number): number[] {
   const i = cell % g.nx
   const out: number[] = []

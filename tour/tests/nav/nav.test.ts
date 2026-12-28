@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { isFree, moveCircle, nearestFree, type Box } from '../../src/nav/collide'
-import { findPath, reachableRooms } from '../../src/nav/path'
+import { findPath, reachableRooms, reachableShare } from '../../src/nav/path'
 import { planObstacles, roomAt } from '../../src/plan/geometry2d'
 import { demoPlan } from '../demo'
 
@@ -46,4 +46,14 @@ test('nearestFree moves out of an obstacle and honours the filter', () => {
   expect(isFree(obs, p)).toBe(true)
   expect(roomAt(demo, p.x, p.z)).toBe('bedroom')
   expect(nearestFree(obs, { x: 5.4, z: 1.5 }, () => false, 1)).toBeNull()
+})
+
+test('reachable floor per room shrinks when furniture cuts a room off', () => {
+  const plan = demo
+  const from = { x: 4.3, z: 6.4 }
+  const open = reachableShare(plan, planObstacles(plan), from)
+  expect(open.get('living')!.reached / open.get('living')!.free).toBeGreaterThan(0.99)
+  const wall = [{ id: 'x', x: 2.7, z: 2.2, w: 5.4, d: 0.5, rot: 0 }]
+  const cut = reachableShare(plan, [...planObstacles(plan), ...wall], from)
+  expect(cut.get('living')!.reached / cut.get('living')!.free).toBeLessThan(0.7)
 })
