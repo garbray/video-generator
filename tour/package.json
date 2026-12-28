@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "e2e": "playwright test",
-    "bake:tour": "tools/bake-tour.sh"
+    "bake:tour": "tools/bake-tour.sh",
+    "build:catalog": "tools/build-catalog.sh"
   },
   "dependencies": {
     "earcut": "3.2.5",

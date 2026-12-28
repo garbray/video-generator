@@ -1,0 +1,486 @@
+[
+ {
+  "id": "sofa-mid",
+  "label": "Walnut sofa",
+  "category": "sofa",
+  "mount": "floor",
+  "size": {
+   "w": 2.1,
+   "d": 0.88,
+   "h": 0.8
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "sofa-mid.glb",
+  "shadow": "sofa-mid-shadow.webp",
+  "thumb": "sofa-mid.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "sofa-min",
+  "label": "Bouclé sofa",
+  "category": "sofa",
+  "mount": "floor",
+  "size": {
+   "w": 2.3,
+   "d": 0.95,
+   "h": 0.72
+  },
+  "styles": [
+   "minimalist"
+  ],
+  "model": "sofa-min.glb",
+  "shadow": "sofa-min-shadow.webp",
+  "thumb": "sofa-min.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "bed-mid",
+  "label": "Walnut bed",
+  "category": "bed",
+  "mount": "floor",
+  "size": {
+   "w": 1.66,
+   "d": 2.1,
+   "h": 1
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "bed-mid.glb",
+  "shadow": "bed-mid-shadow.webp",
+  "thumb": "bed-mid.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "bed-min",
+  "label": "Linen bed",
+  "category": "bed",
+  "mount": "floor",
+  "size": {
+   "w": 1.7,
+   "d": 2.1,
+   "h": 0.85
+  },
+  "styles": [
+   "minimalist"
+  ],
+  "model": "bed-min.glb",
+  "shadow": "bed-min-shadow.webp",
+  "thumb": "bed-min.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "chair-mid",
+  "label": "Walnut dining chair",
+  "category": "dining-chair",
+  "mount": "floor",
+  "size": {
+   "w": 0.48,
+   "d": 0.52,
+   "h": 0.8
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "chair-mid.glb",
+  "shadow": "chair-mid-shadow.webp",
+  "thumb": "chair-mid.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "chair-min",
+  "label": "Shell dining chair",
+  "category": "dining-chair",
+  "mount": "floor",
+  "size": {
+   "w": 0.48,
+   "d": 0.52,
+   "h": 0.8
+  },
+  "styles": [
+   "minimalist"
+  ],
+  "model": "chair-min.glb",
+  "shadow": "chair-min-shadow.webp",
+  "thumb": "chair-min.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "side-min",
+  "label": "Plaster drum",
+  "category": "side-table",
+  "mount": "floor",
+  "size": {
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.5
+  },
+  "styles": [
+   "minimalist"
+  ],
+  "model": "side-min.glb",
+  "shadow": "side-min-shadow.webp",
+  "thumb": "side-min.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "rug-mid",
+  "label": "Arc rug",
+  "category": "rug",
+  "mount": "rug",
+  "size": {
+   "w": 2.6,
+   "d": 1.8,
+   "h": 0.012
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "rug-mid.glb",
+  "shadow": null,
+  "thumb": "rug-mid.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "rug-min",
+  "label": "Bordered wool rug",
+  "category": "rug",
+  "mount": "rug",
+  "size": {
+   "w": 2.6,
+   "d": 1.8,
+   "h": 0.012
+  },
+  "styles": [
+   "minimalist"
+  ],
+  "model": "rug-min.glb",
+  "shadow": null,
+  "thumb": "rug-min.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "art-1",
+  "label": "Sun and hills",
+  "category": "art",
+  "mount": "wall",
+  "size": {
+   "w": 0.9,
+   "d": 0.03,
+   "h": 0.7
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "art-1.glb",
+  "shadow": null,
+  "thumb": "art-1.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "art-2",
+  "label": "Stacked forms",
+  "category": "art",
+  "mount": "wall",
+  "size": {
+   "w": 0.9,
+   "d": 0.03,
+   "h": 0.7
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "art-2.glb",
+  "shadow": null,
+  "thumb": "art-2.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "art-3",
+  "label": "Soft bands",
+  "category": "art",
+  "mount": "wall",
+  "size": {
+   "w": 0.9,
+   "d": 0.03,
+   "h": 0.7
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "art-3.glb",
+  "shadow": null,
+  "thumb": "art-3.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "art-4",
+  "label": "One line",
+  "category": "art",
+  "mount": "wall",
+  "size": {
+   "w": 0.9,
+   "d": 0.03,
+   "h": 0.7
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "art-4.glb",
+  "shadow": null,
+  "thumb": "art-4.webp",
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
+ },
+ {
+  "id": "lounge-chair",
+  "label": "Leather lounge chair",
+  "category": "chair",
+  "mount": "floor",
+  "size": {
+   "w": 1.009,
+   "d": 1.19,
+   "h": 1.169
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "lounge-chair.glb",
+  "shadow": "lounge-chair-shadow.webp",
+  "thumb": "lounge-chair.webp",
+  "source": "Poly Haven, \"mid_century_lounge_chair\", https://polyhaven.com/a/mid_century_lounge_chair",
+  "licence": "CC0"
+ },
+ {
+  "id": "arm-chair",
+  "label": "Oak armchair",
+  "category": "chair",
+  "mount": "floor",
+  "size": {
+   "w": 0.82,
+   "d": 0.987,
+   "h": 1.023
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "arm-chair.glb",
+  "shadow": "arm-chair-shadow.webp",
+  "thumb": "arm-chair.webp",
+  "source": "Poly Haven, \"modern_arm_chair_01\", https://polyhaven.com/a/modern_arm_chair_01",
+  "licence": "CC0"
+ },
+ {
+  "id": "coffee-mid",
+  "label": "Inlaid coffee table",
+  "category": "coffee-table",
+  "mount": "floor",
+  "size": {
+   "w": 1.202,
+   "d": 0.6,
+   "h": 0.39
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "coffee-mid.glb",
+  "shadow": "coffee-mid-shadow.webp",
+  "thumb": "coffee-mid.webp",
+  "source": "Poly Haven, \"modern_coffee_table_01\", https://polyhaven.com/a/modern_coffee_table_01",
+  "licence": "CC0"
+ },
+ {
+  "id": "coffee-min",
+  "label": "Round coffee table",
+  "category": "coffee-table",
+  "mount": "floor",
+  "size": {
+   "w": 1.301,
+   "d": 1.301,
+   "h": 0.491
+  },
+  "styles": [
+   "minimalist"
+  ],
+  "model": "coffee-min.glb",
+  "shadow": "coffee-min-shadow.webp",
+  "thumb": "coffee-min.webp",
+  "source": "Poly Haven, \"coffee_table_round_01\", https://polyhaven.com/a/coffee_table_round_01",
+  "licence": "CC0"
+ },
+ {
+  "id": "media-cabinet",
+  "label": "Slatted cabinet",
+  "category": "storage",
+  "mount": "floor",
+  "size": {
+   "w": 2.44,
+   "d": 0.52,
+   "h": 0.68
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "media-cabinet.glb",
+  "shadow": "media-cabinet-shadow.webp",
+  "thumb": "media-cabinet.webp",
+  "source": "Poly Haven, \"modern_wooden_cabinet\", https://polyhaven.com/a/modern_wooden_cabinet",
+  "licence": "CC0"
+ },
+ {
+  "id": "wall-unit",
+  "label": "Shelves with drawers",
+  "category": "storage",
+  "mount": "floor",
+  "size": {
+   "w": 1.141,
+   "d": 0.488,
+   "h": 1.881
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "wall-unit.glb",
+  "shadow": "wall-unit-shadow.webp",
+  "thumb": "wall-unit.webp",
+  "source": "Poly Haven, \"drawer_cabinet\", https://polyhaven.com/a/drawer_cabinet",
+  "licence": "CC0"
+ },
+ {
+  "id": "cube-shelves",
+  "label": "Cube shelves",
+  "category": "storage",
+  "mount": "floor",
+  "size": {
+   "w": 1.078,
+   "d": 0.371,
+   "h": 1.556
+  },
+  "styles": [
+   "minimalist"
+  ],
+  "model": "cube-shelves.glb",
+  "shadow": "cube-shelves-shadow.webp",
+  "thumb": "cube-shelves.webp",
+  "source": "Poly Haven, \"wooden_display_shelves_01\", https://polyhaven.com/a/wooden_display_shelves_01",
+  "licence": "CC0"
+ },
+ {
+  "id": "nightstand",
+  "label": "Oak nightstand",
+  "category": "nightstand",
+  "mount": "floor",
+  "size": {
+   "w": 0.55,
+   "d": 0.45,
+   "h": 0.551
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "nightstand.glb",
+  "shadow": "nightstand-shadow.webp",
+  "thumb": "nightstand.webp",
+  "source": "Poly Haven, \"side_table_01\", https://polyhaven.com/a/side_table_01",
+  "licence": "CC0"
+ },
+ {
+  "id": "side-mid",
+  "label": "Tall side table",
+  "category": "side-table",
+  "mount": "floor",
+  "size": {
+   "w": 0.384,
+   "d": 0.384,
+   "h": 0.761
+  },
+  "styles": [
+   "midcentury"
+  ],
+  "model": "side-mid.glb",
+  "shadow": "side-mid-shadow.webp",
+  "thumb": "side-mid.webp",
+  "source": "Poly Haven, \"side_table_tall_01\", https://polyhaven.com/a/side_table_tall_01",
+  "licence": "CC0"
+ },
+ {
+  "id": "dining-table",
+  "label": "Wooden table",
+  "category": "dining-table",
+  "mount": "floor",
+  "size": {
+   "w": 1.134,
+   "d": 0.706,
+   "h": 0.8
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "dining-table.glb",
+  "shadow": "dining-table-shadow.webp",
+  "thumb": "dining-table.webp",
+  "source": "Poly Haven, \"wooden_table_02\", https://polyhaven.com/a/wooden_table_02",
+  "licence": "CC0"
+ },
+ {
+  "id": "plant-tall",
+  "label": "Tall potted plant",
+  "category": "plant",
+  "mount": "floor",
+  "size": {
+   "w": 0.587,
+   "d": 0.634,
+   "h": 1.336
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "plant-tall.glb",
+  "shadow": "plant-tall-shadow.webp",
+  "thumb": "plant-tall.webp",
+  "source": "Poly Haven, \"potted_plant_01\", https://polyhaven.com/a/potted_plant_01",
+  "licence": "CC0"
+ },
+ {
+  "id": "plant-broad",
+  "label": "Broad-leaf plant",
+  "category": "plant",
+  "mount": "floor",
+  "size": {
+   "w": 0.701,
+   "d": 0.657,
+   "h": 0.841
+  },
+  "styles": [
+   "midcentury",
+   "minimalist"
+  ],
+  "model": "plant-broad.glb",
+  "shadow": "plant-broad-shadow.webp",
+  "thumb": "plant-broad.webp",
+  "source": "Poly Haven, \"potted_plant_02\", https://polyhaven.com/a/potted_plant_02",
+  "licence": "CC0"
+ }
+]
