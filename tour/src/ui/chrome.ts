@@ -96,6 +96,21 @@ export class Chrome {
     button.setAttribute('aria-expanded', String(show))
   }
 
+  /** Buttons that switch between styles, with a picture of each when there is one. */
+  styleSwitcher(styles: { key: string; label: string; thumb: string | null }[], choose: (key: string) => void) {
+    const buttons = styles.map(({ key, label, thumb }, i) =>
+      el('button', { class: 'style card', 'aria-pressed': 'false', title: `${label} (${i + 1})`, onclick: () => choose(key) },
+        thumb ? el('img', { src: thumb, alt: '' }) : null, el('span', {}, label)))
+    this.bottomCentre.replaceChildren(el('div', { class: 'styles', role: 'group', 'aria-label': 'Style' }, ...buttons))
+    addEventListener('keydown', e => {
+      const target = e.target as HTMLElement
+      if (e.ctrlKey || e.metaKey || e.altKey || target.closest('input, textarea, [contenteditable]')) return
+      const style = styles[Number(e.key) - 1]
+      if (style) choose(style.key)
+    })
+    return (key: string) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(styles[i].key === key)))
+  }
+
   toast(text: string) {
     this.toastBox.textContent = text
     this.toastBox.hidden = false

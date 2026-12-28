@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { openTour, place, where } from './helpers'
+import { openEmpty, openTour, place, where } from './helpers'
 
 test('W walks forward and stops at the wall', async ({ page }) => {
-  await openTour(page)
+  await openEmpty(page)
   await place(page, 4.8, 2)
   await page.keyboard.down('w')
   await expect.poll(async () => (await where(page)).z, { timeout: 20_000 }).toBeLessThan(0.36)
@@ -24,7 +24,8 @@ test('choosing Bathroom moves the player', async ({ page }) => {
 
 test('walk-to follows a route to the bathroom', async ({ page }) => {
   await openTour(page)
-  await place(page, 2, 2)
+  // A clear spot between the furniture, so the route has to find its way round it
+  await place(page, 3.6, 1)
   await page.evaluate(() => {
     const seen = ((window as any).seen = [] as (string | null)[])
     window.__tour!.stage.onFrame(() => {
@@ -39,7 +40,7 @@ test('walk-to follows a route to the bathroom', async ({ page }) => {
 })
 
 test('clicking the floor walks there; dragging only looks', async ({ page }) => {
-  await openTour(page)
+  await openEmpty(page)
   await place(page, 2, 3.8)
   const before = await where(page)
   await page.mouse.move(700, 500)

@@ -1,4 +1,7 @@
 import { DirectionalLight, HemisphereLight, Plane, Raycaster, Vector2, Vector3 } from 'three'
+import { App } from './app'
+import { parseCatalog } from './catalog'
+import { parseDesign } from './design/schema'
 import { buildCore, buildShell } from './shell/buildShell'
 import type { Plan } from './plan/schema'
 import { parseLighting } from './lighting'
@@ -7,30 +10,31 @@ import { Chrome, showError } from './ui/chrome'
 import { el, icon, save } from './ui/dom'
 import './ui/style.css'
 import { Building } from './view/building'
+import { FurnitureView } from './view/furniture'
 import { Input, type Ndc } from './view/input'
 import { LightingRig } from './view/lighting'
 import { Player } from './view/player'
 import { Stage } from './view/stage'
 
 declare global {
-  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null } }
+  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null; app: App | null; furniture: FurnitureView | null } }
 }
 
 const FOV = { min: 35, max: 75 }
-const app = document.querySelector<HTMLElement>('#app')!
+const root = document.querySelector<HTMLElement>('#app')!
 
 async function main() {
   const loading = el('div', { class: 'loading', role: 'status' }, 'Opening the tour…')
-  app.append(loading)
+  root.append(loading)
   if (!document.createElement('canvas').getContext('webgl2')) {
-    showError(app, 'This browser cannot show the tour', 'It needs WebGL 2. Turn on hardware acceleration or open the link in another browser.')
+    showError(root, 'This browser cannot show the tour', 'It needs WebGL 2. Turn on hardware acceleration or open the link in another browser.')
     return
   }
   const { tour, plan, url } = await loadTour(new URLSearchParams(location.search).get('tour') ?? 'demo')
 
   const touch = matchMedia('(pointer: coarse)').matches
   const canvas = el('canvas', { tabindex: 0, 'aria-label': `3D walkthrough of ${plan.name}. Move with W A S D, drag to look around.` })
-  app.prepend(el('div', { class: 'view' }, canvas))
+  root.prepend(el('div', { class: 'view' }, canvas))
   const stage = new Stage(canvas, touch)
   const { building, rig } = await openBuilding(stage, plan, tour, url)
 
@@ -49,7 +53,7 @@ async function main() {
     },
     joystick: (x, y) => (input.joystick = { x, y }),
   }, touch)
-  app.append(chrome.root)
+  root.append(chrome.root)
 
   const perPixel = () => ((stage.camera.fov * Math.PI) / 180 / stage.size.height) * (touch ? 1.6 : 1.1)
   input.onLook = (dx, dy) => { player.look(dx * perPixel(), dy * perPixel()); stage.invalidate() }
@@ -63,6 +67,7 @@ async function main() {
     if (p) player.walkTo({ x: p.x, z: p.z })
   }
   if (rig) addLightSwitch(chrome, rig)
+  const furnished = await furnish(stage, plan, tour, url, rig, player, chrome)
   addEventListener('keydown', e => { if (e.key === 'Escape' && !chrome.closeMenus()) player.stop() })
 
   stage.onFrame(dt => {
@@ -73,10 +78,10 @@ async function main() {
   })
 
   player.goTo(plan.rooms.find(r => r.type === 'living')?.id ?? plan.rooms[0].id)
-  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig }
+  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig, app: furnished?.app ?? null, furniture: furnished?.furniture ?? null }
   stage.start()
   loading.remove()
-  app.dataset.ready = ''
+  root.dataset.ready = ''
 }
 
 /** The baked flat when there is one; otherwise the same geometry under a simple light. */
@@ -100,6 +105,35 @@ async function openBuilding(stage: Stage, plan: Plan, tour: Tour, url: (path: st
   await Promise.all([textures, rig.setCondition(lighting.defaultCondition)])
   stage.scene.add(building.group)
   return { building, rig }
+}
+
+/** The tour's styles: the first one is shown on opening, the rest load while the visitor looks around. */
+async function furnish(stage: Stage, plan: Plan, tour: Tour, url: (path: string) => string, rig: LightingRig | null, player: Player, chrome: Chrome) {
+  if (!tour.catalog || !tour.layouts.length) return null
+  const catalogUrl = url(tour.catalog)
+  const [cat, designs] = await Promise.all([
+    fetchJson(catalogUrl).then(parseCatalog),
+    Promise.all(tour.layouts.map(l => fetchJson(url(l.url)).then(parseDesign))),
+  ])
+  const furniture = new FurnitureView(stage, rig, plan, cat, path => new URL(path, catalogUrl).href)
+  const missing = new Set<string>()
+  furniture.onError = id => {
+    if (missing.has(id)) return
+    missing.add(id)
+    chrome.toast(`The ${cat.get(id)?.label.toLowerCase() ?? 'piece'} could not be loaded`)
+  }
+  stage.scene.add(furniture.group)
+  if (rig) {
+    const light = rig.onChange
+    rig.onChange = (lightmap, intensity) => { light(lightmap, intensity); furniture.applyLight() }
+  }
+  const app = new App(stage, player, chrome, furniture, cat, tour.layouts.map((l, i) => ({ key: l.key, label: l.label, design: designs[i] })))
+  app.onStyle = chrome.styleSwitcher(tour.layouts.map(l => ({ ...l, thumb: l.thumb && url(l.thumb) })), key => app.setStyle(key))
+  app.onStyle(app.styleKey)
+  await app.setDesign(app.design)
+  const rest = () => app.styles.slice(1).forEach(s => furniture.preload(s.design))
+  'requestIdleCallback' in window ? requestIdleCallback(rest) : setTimeout(rest, 1000)
+  return { app, furniture }
 }
 
 /** One button that offers whichever light is not showing. */
@@ -147,5 +181,5 @@ function addPreviewLight(stage: Stage) {
 
 main().catch(error => {
   console.error(error)
-  showError(app, 'The tour could not be loaded', 'Check your connection and try again. If it keeps failing, the link may no longer be valid.')
+  showError(root, 'The tour could not be loaded', 'Check your connection and try again. If it keeps failing, the link may no longer be valid.')
 })

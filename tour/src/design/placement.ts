@@ -30,7 +30,8 @@ const OPENING_MARGIN = 0.05
 
 const boxOf = (item: Item, piece: Piece): Box => ({ id: item.id, x: item.x, z: item.z, w: piece.size.w, d: piece.size.d, rot: item.rot })
 
-function corners(b: Box, inset = 0): Vec2[] {
+/** The four corners of a box on the floor, pulled in by `inset`. */
+export function corners(b: Box, inset = 0): Vec2[] {
   const [hw, hd] = [b.w / 2 - inset, b.d / 2 - inset]
   return ([[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]] as const).map(([x, z]) => {
     const [dx, dz] = rotate(x, z, b.rot)

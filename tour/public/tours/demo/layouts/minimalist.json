@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "key": "minimalist",
+  "items": [
+    {"id": "rug", "piece": "rug-min", "x": 2.6, "z": 2.25, "rot": 0},
+    {"id": "sofa", "piece": "sofa-min", "x": 2.6, "z": 3.22, "rot": 180},
+    {"id": "coffee", "piece": "coffee-min", "x": 2.6, "z": 1.85, "rot": 0},
+    {"id": "chair", "piece": "arm-chair", "x": 4.35, "z": 1.75, "rot": 290},
+    {"id": "side", "piece": "side-min", "x": 1.15, "z": 3.3, "rot": 0},
+    {"id": "shelves", "piece": "cube-shelves", "x": 5.155, "z": 1.4, "rot": 270},
+    {"id": "plant", "piece": "plant-broad", "x": 0.6, "z": 0.65, "rot": 0},
+    {"id": "art-living", "piece": "art-4", "x": 5.34, "z": 2.6, "rot": 270, "y": 1.5},
+    {"id": "dining-table", "piece": "dining-table", "x": 1.6, "z": 5.35, "rot": 90},
+    {"id": "chair-1", "piece": "chair-min", "x": 0.985, "z": 5.07, "rot": 90},
+    {"id": "chair-2", "piece": "chair-min", "x": 0.985, "z": 5.63, "rot": 90},
+    {"id": "chair-3", "piece": "chair-min", "x": 2.215, "z": 5.07, "rot": 270},
+    {"id": "chair-4", "piece": "chair-min", "x": 2.215, "z": 5.63, "rot": 270},
+    {"id": "art-kitchen", "piece": "art-2", "x": 3.14, "z": 5.3, "rot": 270, "y": 1.5},
+    {"id": "bed", "piece": "bed-min", "x": 7.83, "z": 2.0, "rot": 270},
+    {"id": "nightstand-1", "piece": "nightstand", "x": 8.655, "z": 0.87, "rot": 270},
+    {"id": "nightstand-2", "piece": "nightstand", "x": 8.655, "z": 3.13, "rot": 270},
+    {"id": "art-bed", "piece": "art-1", "x": 8.88, "z": 2.0, "rot": 270, "y": 1.5},
+    {"id": "plant-bed", "piece": "plant-tall", "x": 5.85, "z": 0.6, "rot": 0}
+  ]
+}

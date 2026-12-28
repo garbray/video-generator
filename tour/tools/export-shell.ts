@@ -1,6 +1,6 @@
 // Writes the building mesh and the bake job for one tour: tsx tools/export-shell.ts <tour>
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { sunDirection } from '../src/lighting'
@@ -8,6 +8,7 @@ import { centroid, clearArea } from '../src/plan/geometry2d'
 import { parsePlan, sides, validatePlan, wallPoint, type Plan } from '../src/plan/schema'
 import { buildShell, LAMP, lampRooms } from '../src/shell/buildShell'
 import { FINISHES } from '../src/shell/finishes'
+import { publishTour } from './publish-tour'
 
 interface SourceCondition {
   id: 'day' | 'golden'; label: string; sky: string; skyTurn: number; skyStrength: number; skyView: number; skyTint: number[]; exposure: number
@@ -95,7 +96,7 @@ async function main(tour: string) {
   for (const c of job.conditions) skies[c.id] = await fetchSky(c.sky)
   writeFileSync(`${out}/shell-src.glb`, await shellGlb(plan))
   writeFileSync(`${out}/job.json`, JSON.stringify({ ...job, skies }, null, 2))
-  copyFileSync(`tours/${tour}/plan.json`, `public/tours/${tour}/plan.json`)
+  publishTour(tour)
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv[2] ?? 'demo')

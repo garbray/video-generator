@@ -61,6 +61,8 @@ test('no golden hour button when only daylight exists', async ({ page }) => {
 test('a dim room is shown brighter, easing in as you walk in', async ({ page }) => {
   await openTour(page)
   const exposure = () => page.evaluate(() => window.__tour!.stage.renderer.toneMappingExposure)
+  // Let the opening settle first
+  await expect.poll(async () => { const a = await exposure(); await page.waitForTimeout(200); return (await exposure()) === a }).toBe(true)
   const living = await exposure()
   await page.evaluate(() => { window.__tour!.player.goTo('bedroom'); window.__tour!.stage.invalidate() })
   const boost = JSON.parse(readFileSync('public/tours/demo/lighting.json', 'utf8')).conditions[0].roomExposure.bedroom

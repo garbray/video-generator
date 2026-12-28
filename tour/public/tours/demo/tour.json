@@ -4,7 +4,20 @@
   "plan": "plan.json",
   "shell": "shell.glb",
   "lighting": "lighting.json",
-  "catalog": null,
-  "layouts": [],
-  "photos": []
+  "photos": [],
+  "catalog": "../../catalog/catalog.json",
+  "layouts": [
+    {
+      "key": "midcentury",
+      "label": "Mid-century",
+      "url": "layouts/midcentury.json",
+      "thumb": null
+    },
+    {
+      "key": "minimalist",
+      "label": "Minimalist",
+      "url": "layouts/minimalist.json",
+      "thumb": null
+    }
+  ]
 }
