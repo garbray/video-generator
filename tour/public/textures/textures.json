@@ -1,0 +1,14 @@
+{
+  "wood": {
+    "source": "https://polyhaven.com/a/laminate_floor_02",
+    "licence": "CC0",
+    "metres": 1.6999999284744263,
+    "average": "#9c8164"
+  },
+  "tile": {
+    "source": "https://polyhaven.com/a/interior_tiles",
+    "licence": "CC0",
+    "metres": 1.8999998569488525,
+    "average": "#ac9986"
+  }
+}

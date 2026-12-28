@@ -1,0 +1,47 @@
+{
+  "units": "m",
+  "name": "Demo flat",
+  "ceiling": 2.6,
+  "north": 90,
+  "entry": "d-front",
+  "walls": [
+    {"id": "w-n", "a": [0, 0], "b": [9, 0], "thickness": 0.24, "exterior": true},
+    {"id": "w-e", "a": [9, 0], "b": [9, 7], "thickness": 0.24, "exterior": true},
+    {"id": "w-s", "a": [9, 7], "b": [0, 7], "thickness": 0.24, "exterior": true},
+    {"id": "w-w", "a": [0, 7], "b": [0, 0], "thickness": 0.24, "exterior": true},
+    {"id": "w-bed", "a": [5.4, 0], "b": [5.4, 4.4], "thickness": 0.12, "exterior": false},
+    {"id": "w-bathdoor", "a": [5.4, 4.4], "b": [5.4, 7], "thickness": 0.12, "exterior": false},
+    {"id": "w-bedbath", "a": [5.4, 4.4], "b": [9, 4.4], "thickness": 0.12, "exterior": false},
+    {"id": "w-hall", "a": [3.2, 4.4], "b": [5.4, 4.4], "thickness": 0.12, "exterior": false},
+    {"id": "w-kit", "a": [3.2, 4.4], "b": [3.2, 7], "thickness": 0.12, "exterior": false}
+  ],
+  "boundaries": [
+    {"a": [0, 4.4], "b": [3.2, 4.4]}
+  ],
+  "doors": [
+    {"id": "d-front", "wall": "w-s", "at": 4.7, "width": 0.9, "height": 2.05, "hinge": "b", "opensInto": "hall"},
+    {"id": "d-living", "wall": "w-hall", "at": 1.1, "width": 0.82, "height": 2.05, "hinge": "b", "opensInto": "hall"},
+    {"id": "d-bed", "wall": "w-bed", "at": 3.7, "width": 0.82, "height": 2.05, "hinge": "b", "opensInto": "bedroom"},
+    {"id": "d-bath", "wall": "w-bathdoor", "at": 1.3, "width": 0.82, "height": 2.05, "hinge": "b", "opensInto": "bathroom"}
+  ],
+  "windows": [
+    {"id": "win-living-n", "wall": "w-n", "at": 2.6, "width": 3.2, "sill": 0.5, "height": 1.8},
+    {"id": "win-bed", "wall": "w-n", "at": 7.2, "width": 2.0, "sill": 0.9, "height": 1.4},
+    {"id": "win-living-w", "wall": "w-w", "at": 4.8, "width": 2.0, "sill": 0.5, "height": 1.8},
+    {"id": "win-kitchen", "wall": "w-w", "at": 1.3, "width": 1.2, "sill": 1.1, "height": 1.2},
+    {"id": "win-bath", "wall": "w-s", "at": 1.8, "width": 0.8, "sill": 1.3, "height": 0.9}
+  ],
+  "rooms": [
+    {"id": "living", "type": "living", "name": "Living room", "polygon": [[0, 0], [5.4, 0], [5.4, 4.4], [3.2, 4.4], [0, 4.4]], "floor": "wood"},
+    {"id": "kitchen", "type": "kitchen", "name": "Kitchen", "polygon": [[0, 4.4], [3.2, 4.4], [3.2, 7], [0, 7]], "floor": "wood"},
+    {"id": "hall", "type": "hall", "name": "Hall", "polygon": [[3.2, 4.4], [5.4, 4.4], [5.4, 7], [3.2, 7]], "floor": "wood"},
+    {"id": "bedroom", "type": "bedroom", "name": "Bedroom", "polygon": [[5.4, 0], [9, 0], [9, 4.4], [5.4, 4.4]], "floor": "wood"},
+    {"id": "bathroom", "type": "bathroom", "name": "Bathroom", "polygon": [[5.4, 4.4], [9, 4.4], [9, 7], [5.4, 7]], "floor": "tile"}
+  ],
+  "fixtures": [
+    {"id": "kitchen-run", "type": "kitchen-run", "x": 1.63, "z": 6.58, "w": 3.02, "d": 0.6, "rot": 180},
+    {"id": "toilet", "type": "toilet", "x": 6.1, "z": 6.54, "w": 0.38, "d": 0.68, "rot": 180},
+    {"id": "vanity", "type": "vanity", "x": 7.2, "z": 6.65, "w": 1.0, "d": 0.46, "rot": 180},
+    {"id": "bath", "type": "bath", "x": 8.505, "z": 5.31, "w": 1.7, "d": 0.75, "rot": 90}
+  ]
+}

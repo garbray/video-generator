@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "demo",
+  "plan": "plan.json",
+  "shell": "shell.glb",
+  "lighting": "lighting.json",
+  "catalog": null,
+  "layouts": [],
+  "photos": []
+}
