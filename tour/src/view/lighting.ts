@@ -44,6 +44,7 @@ export class LightingRig {
   private current: Loaded | null = null
   private pmrem: PMREMGenerator
   private sunWanted = true
+  private room: string | null = null
   private turn = 0
 
   constructor(private stage: Stage, private plan: Plan, private lighting: Lighting, private url: (path: string) => string) {
@@ -82,6 +83,22 @@ export class LightingRig {
     this.stage.invalidateShadows()
   }
 
+  private exposureFor(room: string | null) {
+    const c = this.active
+    return c.exposure * (room ? c.roomExposure[room] ?? 1 : 1)
+  }
+
+  /** Eases exposure toward the room the viewer is in, like eyes adjusting. True while it changes. */
+  adapt(room: string | null, dt: number): boolean {
+    this.room = room ?? this.room
+    const renderer = this.stage.renderer
+    const target = this.exposureFor(this.room)
+    const gap = target - renderer.toneMappingExposure
+    if (Math.abs(gap) < 1e-4) return false
+    renderer.toneMappingExposure = Math.abs(gap) < 2e-3 ? target : renderer.toneMappingExposure + gap * (1 - Math.exp(-dt / 0.35))
+    return true
+  }
+
   private get active(): Condition { return this.lighting.conditions.find(c => c.id === this.condition)! }
 
   async setCondition(id: Condition['id']): Promise<void> {
@@ -102,7 +119,7 @@ export class LightingRig {
     this.sky.material.map = loaded.sky
     this.sky.material.color.setScalar(condition.skyScale)
     this.sky.material.needsUpdate = true
-    this.stage.renderer.toneMappingExposure = condition.exposure
+    this.stage.renderer.toneMappingExposure = this.exposureFor(this.room)
     this.sun.visible = this.sunWanted && condition.sun !== null
     if (condition.sun) {
       this.sun.color = new Color(condition.sun.color)

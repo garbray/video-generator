@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { decodeLight, encodeLight, sunDirection } from '../../src/lighting'
+import { decodeLight, encodeLight, parseLighting, roomExposure, sunDirection } from '../../src/lighting'
 import { bakeJob } from '../../tools/export-shell'
 import { demoPlan } from '../demo'
 
@@ -33,4 +33,15 @@ test('light survives encoding', () => {
     expect(Math.abs(back - v)).toBeLessThanOrEqual(Math.max(0.02 * v, 1e-6))
   }
   expect(encodeLight(99, scale)).toBe(255)
+})
+
+test('dim rooms get more exposure, as a photographer would give them, within limits', () => {
+  const k = roomExposure({ living: 0.8, bedroom: 0.4, hall: 0.01 })
+  expect(k.living).toBe(1)
+  expect(k.bedroom).toBeCloseTo(Math.SQRT2, 3)
+  expect(k.hall).toBe(1.6)
+})
+test('lighting files without room exposure still load', () => {
+  const old = { defaultCondition: 'day', conditions: [{ id: 'day', label: 'Daylight', exposure: 1, lightmap: 'l', lightmapScale: 1, sky: 's', skyScale: 1, sun: null, envs: {} }] }
+  expect(parseLighting(old).conditions[0].roomExposure).toEqual({})
 })

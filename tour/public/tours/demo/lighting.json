@@ -4,9 +4,9 @@
     {
       "id": "day",
       "label": "Daylight",
-      "exposure": 2.3,
+      "exposure": 2.8,
       "lightmap": "lightmap-day.webp",
-      "lightmapScale": 2.624593734741211,
+      "lightmapScale": 2.792597532272339,
       "sky": "sky-day.webp",
       "skyScale": 7.077647399902344,
       "sun": {
@@ -24,23 +24,30 @@
         "hall": "env-day-hall.hdr",
         "bedroom": "env-day-bedroom.hdr",
         "bathroom": "env-day-bathroom.hdr"
+      },
+      "roomExposure": {
+        "living": 1,
+        "kitchen": 1.0781690455366535,
+        "hall": 1.2733373774518097,
+        "bedroom": 1.3516639047631436,
+        "bathroom": 1.0722621316786698
       }
     },
     {
       "id": "golden",
       "label": "Golden hour",
-      "exposure": 2,
+      "exposure": 2.5,
       "lightmap": "lightmap-golden.webp",
-      "lightmapScale": 1.8824089765548706,
+      "lightmapScale": 1.7895677089691162,
       "sky": "sky-golden.webp",
-      "skyScale": 4.705882358551025,
+      "skyScale": 4.442352962493897,
       "sun": {
         "direction": [
           -0.08630754905046073,
           0.13917310096006544,
           -0.9864997997699047
         ],
-        "color": "#ffc08a",
+        "color": "#ffcc8c",
         "intensity": 4
       },
       "envs": {
@@ -49,6 +56,13 @@
         "hall": "env-golden-hall.hdr",
         "bedroom": "env-golden-bedroom.hdr",
         "bathroom": "env-golden-bathroom.hdr"
+      },
+      "roomExposure": {
+        "living": 1.021956052606769,
+        "kitchen": 1.0876335713713707,
+        "hall": 1.0740611817295522,
+        "bedroom": 1.1169989205493465,
+        "bathroom": 1
       }
     }
   ]

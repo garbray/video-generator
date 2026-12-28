@@ -38,7 +38,7 @@ export function bakeJob(plan: Plan, src: LightingSource) {
     }),
     lamps: lampRooms(plan).map(r => {
       const [x, z] = centroid(r.polygon)
-      return { room: r.id, position: [x, plan.ceiling - LAMP.depth - 0.01, z], radius: LAMP.radius, watts: 1.05 * clearArea(plan, r.id), linear: linear('#fff3e4') }
+      return { room: r.id, position: [x, plan.ceiling - LAMP.depth - 0.01, z], radius: LAMP.radius, watts: 1.05 * clearArea(plan, r.id), linear: linear('#fff6ec') }
     }),
     probes: plan.rooms.map(r => {
       const [x, z] = centroid(r.polygon)

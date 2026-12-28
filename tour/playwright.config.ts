@@ -11,5 +11,5 @@ export default defineConfig({
     baseURL: 'http://localhost:5183',
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
-  webServer: { command: 'pnpm vite --port 5183 --strictPort', url: 'http://localhost:5183', reuseExistingServer: true },
+  webServer: { command: 'pnpm vite --port 5183 --strictPort --bypass-lock', url: 'http://localhost:5183', reuseExistingServer: true },
 })

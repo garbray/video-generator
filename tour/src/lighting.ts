@@ -14,11 +14,22 @@ const lightingSchema = z.object({
     /** `direction` is a unit vector toward the sun; null when north is unknown. */
     sun: z.object({ direction, color: z.string(), intensity: z.number() }).nullable(),
     envs: z.record(z.string(), z.string()),
+    /** Extra exposure per room, so dim rooms are shown as a photographer would expose them. */
+    roomExposure: z.record(z.string(), z.number().positive()).default({}),
   })).min(1),
 })
 export type Lighting = z.infer<typeof lightingSchema>
 export type Condition = Lighting['conditions'][number]
 export const parseLighting = (json: unknown): Lighting => lightingSchema.parse(json)
+
+/**
+ * Exposure boost per room from how bright each room looks (median panorama luminance): the brightest room
+ * keeps 1; dimmer rooms are lifted by the square root of the difference, so they still read as dimmer, up to 1.6x.
+ */
+export function roomExposure(brightness: Record<string, number>): Record<string, number> {
+  const ref = Math.max(...Object.values(brightness))
+  return Object.fromEntries(Object.entries(brightness).map(([room, b]) => [room, Math.min(1.6, Math.max(1, Math.sqrt(ref / Math.max(b, 1e-6))))]))
+}
 
 const RAD = Math.PI / 180
 

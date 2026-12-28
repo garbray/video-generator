@@ -7,7 +7,7 @@ import { MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
 import { FloatType } from 'three'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
-import { encodeLight, parseLighting, type Condition, type Lighting } from '../src/lighting'
+import { encodeLight, parseLighting, roomExposure, type Condition, type Lighting } from '../src/lighting'
 
 const tour = process.argv[2] ?? 'demo'
 const from = `.cache/${tour}`
@@ -40,13 +40,19 @@ for (const c of job.conditions) {
   await writeWebp(sky, hdr.width!, hdr.height!, skyScale, 86, `sky-${c.id}.webp`)
 
   const envs: Record<string, string> = {}
+  const brightness: Record<string, number> = {}
   for (const { room } of job.probes) {
     envs[room] = `env-${c.id}-${room}.hdr`
     copyFileSync(`${from}/${envs[room]}`, `${to}/${envs[room]}`)
+    const env = new HDRLoader().setDataType(FloatType).parse(new Uint8Array(readFileSync(`${from}/${envs[room]}`)).buffer)!
+    const d = env.data as Float32Array
+    const lum = new Float32Array(d.length / 4).map((_, i) => 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2])
+    brightness[room] = level(lum, 0.5)
   }
   conditions.push({
     id: c.id, label: c.label, exposure: c.exposure, lightmap: `lightmap-${c.id}.webp`, lightmapScale, sky: `sky-${c.id}.webp`, skyScale: skyScale * c.skyView,
     sun: c.sun && { direction: c.sun.direction, color: c.sun.color, intensity: c.sun.intensity }, envs,
+    roomExposure: roomExposure(brightness),
   })
 }
 const lighting: Lighting = parseLighting({ defaultCondition: 'day', conditions })

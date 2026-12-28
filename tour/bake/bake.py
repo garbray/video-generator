@@ -12,6 +12,7 @@ import os
 import sys
 import time
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -46,6 +47,47 @@ def load_shell(path):
     return shell
 
 
+def enlarge_narrow_islands(mesh, width=0.25, most=2):
+    """
+    Gives strips narrower than `width` metres (skirting, casings, door reveals) up to `most` times the texels,
+    so a strip a few centimetres wide is still several texels across and its light stays smooth.
+    """
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    layer = bm.loops.layers.uv['Lightmap']
+    bm.faces.ensure_lookup_table()
+    root = list(range(len(bm.faces)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    def uv_at(face, vert):
+        return next(l[layer].uv for l in face.loops if l.vert == vert)
+
+    for edge in bm.edges:
+        faces = edge.link_faces
+        if len(faces) == 2 and all((uv_at(faces[0], v) - uv_at(faces[1], v)).length < 1e-6 for v in edge.verts):
+            root[find(faces[0].index)] = find(faces[1].index)
+    islands = {}
+    for face in bm.faces:
+        islands.setdefault(find(face.index), []).append(face)
+    for faces in islands.values():
+        area = sum(f.calc_area() for f in faces)
+        longest = max(e.calc_length() for f in faces for e in f.edges)
+        factor = min(most, max(1, width / max(area / longest, 1e-6)))
+        if factor == 1:
+            continue
+        loops = [l for f in faces for l in f.loops]
+        centre = sum((l[layer].uv for l in loops), Vector((0, 0))) / len(loops)
+        for l in loops:
+            l[layer].uv = centre + (l[layer].uv - centre) * factor
+    bm.to_mesh(mesh)
+    bm.free()
+
+
 def unwrap(shell, res):
     """Adds the lightmap UV set: every face once, no overlaps, gaps wide enough for filtering."""
     shell.data.uv_layers.new(name='Lightmap')
@@ -57,6 +99,7 @@ def unwrap(shell, res):
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0, area_weight=0, correct_aspect=True)
     bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode='OBJECT')
+    enlarge_narrow_islands(shell.data)
     uv = shell.data.uv_layers['Lightmap']
     # The outside of the building is only glimpsed past a window frame: give it a tenth of the detail.
     for polygon in shell.data.polygons:

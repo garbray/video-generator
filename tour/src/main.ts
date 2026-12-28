@@ -67,6 +67,7 @@ async function main() {
 
   stage.onFrame(dt => {
     if (player.update(dt, input.move)) stage.invalidate()
+    if (rig?.adapt(player.room, dt)) stage.invalidate()
     player.apply(stage.camera)
     chrome.place(player.pos.x, player.pos.z, player.yaw, player.room)
   })

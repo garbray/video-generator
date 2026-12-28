@@ -54,6 +54,17 @@ for t in mesh.loop_triangles:
     clashes += int((owner[yy, xx] >= 0).sum())
     owner[yy, xx] = t.index
 check('no overlapping faces', clashes == 0, f'{clashes} texels')
+density = {}
+names = [m.name for m in mesh.materials]
+for t in mesh.loop_triangles:
+    kind = names[t.material_index].split(':')[0]
+    p = uv[list(t.loops)]
+    e0, e1 = p[1] - p[0], p[2] - p[0]
+    world, flat = density.setdefault(kind, [0.0, 0.0]), abs(e0[0] * e1[1] - e0[1] * e1[0]) / 2
+    world[0] += t.area
+    world[1] += flat
+ratio = (density['trim'][1] / density['trim'][0]) / (density['wall'][1] / density['wall'][0])
+check('narrow trim gets more light texels per area than walls', ratio > 2, f'{ratio:.2f}x')
 check('atlas is well used', area / size**2 > 0.45, f'{area / size**2:.2f}')
 
 
