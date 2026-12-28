@@ -406,13 +406,13 @@
  },
  {
   "id": "side-mid",
-  "label": "Tall side table",
+  "label": "Walnut side table",
   "category": "side-table",
   "mount": "floor",
   "size": {
-   "w": 0.384,
-   "d": 0.384,
-   "h": 0.761
+   "w": 0.46,
+   "d": 0.46,
+   "h": 0.55
   },
   "styles": [
    "midcentury"
@@ -420,8 +420,8 @@
   "model": "side-mid.glb",
   "shadow": "side-mid-shadow.webp",
   "thumb": "side-mid.webp",
-  "source": "Poly Haven, \"side_table_tall_01\", https://polyhaven.com/a/side_table_tall_01",
-  "licence": "CC0"
+  "source": "Modelled for this project by bake/make_pieces.py; fabric and wood textures from Poly Haven (white_oak_veneer, rough_linen, curly_teddy_natural, clay_plaster)",
+  "licence": "own"
  },
  {
   "id": "dining-table",

@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { checkDesign } from '../../src/design/placement'
+import { checkDesign, designObstacles } from '../../src/design/placement'
 import { parseDesign } from '../../src/design/schema'
-import { roomAt } from '../../src/plan/geometry2d'
+import { isFree } from '../../src/nav/collide'
+import { eyeFor, planObstacles, roomAt } from '../../src/plan/geometry2d'
 import { demoPlan } from '../demo'
 import { catalog } from './fixtures'
 
@@ -10,6 +11,10 @@ const plan = demoPlan()
 const layout = (key: string) => parseDesign(JSON.parse(readFileSync(new URL(`../../tours/demo/layouts/${key}.json`, import.meta.url), 'utf8')))
 
 for (const key of ['midcentury', 'minimalist']) {
+  test(`${key}: every room's view is clear of furniture, so the view chosen is the view seen`, () => {
+    const obs = [...planObstacles(plan), ...designObstacles(catalog, layout(key))]
+    for (const r of plan.rooms) expect(isFree(obs, eyeFor(plan, r)), r.id).toBe(true)
+  })
   test(`${key}: every piece is allowed where it is`, () => {
     expect(checkDesign(plan, catalog, layout(key))).toEqual([])
   })

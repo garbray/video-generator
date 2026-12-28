@@ -32,10 +32,10 @@
     {"id": "win-bath", "wall": "w-s", "at": 1.8, "width": 0.8, "sill": 1.3, "height": 0.9}
   ],
   "rooms": [
-    {"id": "living", "type": "living", "name": "Living room", "polygon": [[0, 0], [5.4, 0], [5.4, 4.4], [3.2, 4.4], [0, 4.4]], "floor": "wood"},
-    {"id": "kitchen", "type": "kitchen", "name": "Kitchen", "polygon": [[0, 4.4], [3.2, 4.4], [3.2, 7], [0, 7]], "floor": "wood"},
+    {"id": "living", "type": "living", "name": "Living room", "polygon": [[0, 0], [5.4, 0], [5.4, 4.4], [3.2, 4.4], [0, 4.4]], "floor": "wood", "eye": {"x": 4.5, "z": 0.5, "yawDeg": 135.0, "pitchDeg": -6}},
+    {"id": "kitchen", "type": "kitchen", "name": "Kitchen", "polygon": [[0, 4.4], [3.2, 4.4], [3.2, 7], [0, 7]], "floor": "wood", "eye": {"x": 2.9, "z": 4.6, "yawDeg": 118.8, "pitchDeg": -14}},
     {"id": "hall", "type": "hall", "name": "Hall", "polygon": [[3.2, 4.4], [5.4, 4.4], [5.4, 7], [3.2, 7]], "floor": "wood"},
-    {"id": "bedroom", "type": "bedroom", "name": "Bedroom", "polygon": [[5.4, 0], [9, 0], [9, 4.4], [5.4, 4.4]], "floor": "wood"},
+    {"id": "bedroom", "type": "bedroom", "name": "Bedroom", "polygon": [[5.4, 0], [9, 0], [9, 4.4], [5.4, 4.4]], "floor": "wood", "eye": {"x": 5.9, "z": 3.85, "yawDeg": -45.6, "pitchDeg": -10}},
     {"id": "bathroom", "type": "bathroom", "name": "Bathroom", "polygon": [[5.4, 4.4], [9, 4.4], [9, 7], [5.4, 7]], "floor": "tile"}
   ],
   "fixtures": [

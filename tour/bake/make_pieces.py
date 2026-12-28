@@ -559,9 +559,22 @@ def art_4():
     framed('art-4', c, '#26231f')
 
 
+def side_mid():
+    """A round walnut table on three splayed, tapered legs, with a shelf below."""
+    wood = walnut()
+    r, h, t, e = 0.23, 0.55, 0.026, 0.008
+    edge = [(r - e + e * math.sin(a), h - t + e - e * math.cos(a)) for a in np.linspace(0, math.pi / 2, 5)]
+    edge += [(r - e + e * math.cos(a), h - e + e * math.sin(a)) for a in np.linspace(0, math.pi / 2, 5)]
+    lathe('top', [(r - 0.012, h - t)] + edge, wood)
+    lathe('shelf', [(0.175, 0.2), (0.18, 0.205), (0.18, 0.217), (0.175, 0.222)], wood)
+    for i in range(3):
+        a = math.pi / 2 + 2 * math.pi * i / 3
+        leg('leg', (math.cos(a) * 0.13, math.sin(a) * 0.13, h - t), (math.cos(a) * 0.205, math.sin(a) * 0.205, 0), 0.017, 0.009, wood)
+
+
 MAKERS = {
     'sofa-mid': sofa_mid, 'sofa-min': sofa_min, 'bed-mid': bed_mid, 'bed-min': bed_min, 'chair-mid': chair_mid, 'chair-min': chair_min,
-    'side-min': side_min, 'rug-mid': rug_mid, 'rug-min': rug_min, 'art-1': art_1, 'art-2': art_2, 'art-3': art_3, 'art-4': art_4,
+    'side-min': side_min, 'side-mid': side_mid, 'rug-mid': rug_mid, 'rug-min': rug_min, 'art-1': art_1, 'art-2': art_2, 'art-3': art_3, 'art-4': art_4,
 }
 
 

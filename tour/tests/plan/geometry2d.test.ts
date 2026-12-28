@@ -27,8 +27,10 @@ test.each(demo.rooms.map(r => r.id))('default view of %s stands free inside it',
   expect(roomAt(demo, eye.x, eye.z)).toBe(id)
   expect(isFree(planObstacles(demo), eye)).toBe(true)
 })
+/** A room as if it had not chosen its own view. */
+const unset = (id: string) => ({ ...demo.rooms.find(r => r.id === id)!, eye: undefined })
 test('default view looks at the room centre', () => {
-  const eye = eyeFor(demo, demo.rooms.find(r => r.id === 'bedroom')!)
+  const eye = eyeFor(demo, unset('bedroom'))
   const yaw = (eye.yawDeg * Math.PI) / 180
   const to = [7.2 - eye.x, 2.2 - eye.z]
   const length = Math.hypot(to[0], to[1])
@@ -40,6 +42,6 @@ test('a room can set its own view', () => {
 })
 test('default view faces the windows', () => {
   // win-bed is on the top wall, so stand at the bottom and look up the plan
-  const eye = eyeFor(demo, demo.rooms.find(r => r.id === 'bedroom')!)
+  const eye = eyeFor(demo, unset('bedroom'))
   expect(eye.z).toBeGreaterThan(2.2)
 })

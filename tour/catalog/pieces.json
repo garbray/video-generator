@@ -21,7 +21,7 @@
   { "id": "wall-unit", "label": "Shelves with drawers", "category": "storage", "mount": "floor", "size": { "w": 1.14, "d": 0.49, "h": 1.88 }, "styles": ["midcentury"], "asset": "drawer_cabinet", "frontYaw": 0 },
   { "id": "cube-shelves", "label": "Cube shelves", "category": "storage", "mount": "floor", "size": { "w": 1.08, "d": 0.37, "h": 1.56 }, "styles": ["minimalist"], "asset": "wooden_display_shelves_01", "frontYaw": -90 },
   { "id": "nightstand", "label": "Oak nightstand", "category": "nightstand", "mount": "floor", "size": { "w": 0.55, "d": 0.45, "h": 0.55 }, "styles": ["midcentury", "minimalist"], "asset": "side_table_01", "frontYaw": 0 },
-  { "id": "side-mid", "label": "Tall side table", "category": "side-table", "mount": "floor", "size": { "w": 0.38, "d": 0.38, "h": 0.76 }, "styles": ["midcentury"], "asset": "side_table_tall_01", "frontYaw": 0 },
+  { "id": "side-mid", "label": "Walnut side table", "category": "side-table", "mount": "floor", "size": { "w": 0.46, "d": 0.46, "h": 0.55 }, "styles": ["midcentury"], "asset": null, "frontYaw": 0 },
   { "id": "dining-table", "label": "Wooden table", "category": "dining-table", "mount": "floor", "size": { "w": 1.13, "d": 0.71, "h": 0.8 }, "styles": ["midcentury", "minimalist"], "asset": "wooden_table_02", "frontYaw": 0 },
   { "id": "plant-tall", "label": "Tall potted plant", "category": "plant", "mount": "floor", "size": { "w": 0.59, "d": 0.64, "h": 1.35 }, "styles": ["midcentury", "minimalist"], "asset": "potted_plant_01", "frontYaw": 0 },
   { "id": "plant-broad", "label": "Broad-leaf plant", "category": "plant", "mount": "floor", "size": { "w": 0.7, "d": 0.66, "h": 0.84 }, "styles": ["midcentury", "minimalist"], "asset": "potted_plant_02", "frontYaw": 0 }
