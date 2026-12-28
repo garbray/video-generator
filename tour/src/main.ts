@@ -1,12 +1,14 @@
 import { DirectionalLight, HemisphereLight, Plane, Raycaster, Vector2, Vector3 } from 'three'
 import { App } from './app'
-import { parseCatalog } from './catalog'
+import { parseCatalog, type Piece } from './catalog'
 import { parseDesign } from './design/schema'
+import { DraftStore } from './design/store'
 import { buildCore, buildShell } from './shell/buildShell'
 import type { Plan } from './plan/schema'
 import { parseLighting } from './lighting'
 import { fetchJson, loadTour, type Tour } from './tour'
 import { Chrome, showError } from './ui/chrome'
+import { Redesign } from './ui/redesign'
 import { el, icon, save } from './ui/dom'
 import './ui/style.css'
 import { Building } from './view/building'
@@ -17,7 +19,7 @@ import { Player } from './view/player'
 import { Stage } from './view/stage'
 
 declare global {
-  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null; app: App | null; furniture: FurnitureView | null } }
+  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null; app: App | null; furniture: FurnitureView | null; redesign: Redesign | null } }
 }
 
 const FOV = { min: 35, max: 75 }
@@ -63,22 +65,26 @@ async function main() {
     stage.invalidate()
   }
   input.onTap = at => {
+    if (redesign?.tap(at)) return
     const p = floorPoint(stage, building, at)
     if (p) player.walkTo({ x: p.x, z: p.z })
   }
   if (rig) addLightSwitch(chrome, rig)
   const furnished = await furnish(stage, plan, tour, url, rig, player, chrome)
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !chrome.closeMenus()) player.stop() })
+  const redesign = furnished && new Redesign(furnished.app, furnished.furniture, stage, player, input, chrome, furnished.thumb)
+  input.onPress = at => redesign?.grab(at) ?? null
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !chrome.closeMenus() && !redesign?.escape()) player.stop() })
 
   stage.onFrame(dt => {
     if (player.update(dt, input.move)) stage.invalidate()
     if (rig?.adapt(player.room, dt)) stage.invalidate()
     player.apply(stage.camera)
     chrome.place(player.pos.x, player.pos.z, player.yaw, player.room)
+    redesign?.frame()
   })
 
   player.goTo(plan.rooms.find(r => r.type === 'living')?.id ?? plan.rooms[0].id)
-  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig, app: furnished?.app ?? null, furniture: furnished?.furniture ?? null }
+  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig, app: furnished?.app ?? null, furniture: furnished?.furniture ?? null, redesign }
   stage.start()
   loading.remove()
   root.dataset.ready = ''
@@ -115,7 +121,8 @@ async function furnish(stage: Stage, plan: Plan, tour: Tour, url: (path: string)
     fetchJson(catalogUrl).then(parseCatalog),
     Promise.all(tour.layouts.map(l => fetchJson(url(l.url)).then(parseDesign))),
   ])
-  const furniture = new FurnitureView(stage, rig, plan, cat, path => new URL(path, catalogUrl).href)
+  const pieceUrl = (path: string) => new URL(path, catalogUrl).href
+  const furniture = new FurnitureView(stage, rig, plan, cat, pieceUrl)
   const missing = new Set<string>()
   furniture.onError = id => {
     if (missing.has(id)) return
@@ -127,13 +134,13 @@ async function furnish(stage: Stage, plan: Plan, tour: Tour, url: (path: string)
     const light = rig.onChange
     rig.onChange = (lightmap, intensity) => { light(lightmap, intensity); furniture.applyLight() }
   }
-  const app = new App(stage, player, chrome, furniture, cat, tour.layouts.map((l, i) => ({ key: l.key, label: l.label, design: designs[i] })))
+  const app = new App(stage, player, chrome, furniture, cat, plan, tour.layouts.map((l, i) => ({ key: l.key, label: l.label, design: designs[i] })), new DraftStore(tour.id))
   app.onStyle = chrome.styleSwitcher(tour.layouts.map(l => ({ ...l, thumb: l.thumb && url(l.thumb) })), key => app.setStyle(key))
   app.onStyle(app.styleKey)
   await app.setDesign(app.design)
   const rest = () => app.styles.slice(1).forEach(s => furniture.preload(s.design))
   'requestIdleCallback' in window ? requestIdleCallback(rest) : setTimeout(rest, 1000)
-  return { app, furniture }
+  return { app, furniture, thumb: (p: Piece) => pieceUrl(p.thumb) }
 }
 
 /** One button that offers whichever light is not showing. */

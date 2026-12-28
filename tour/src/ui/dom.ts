@@ -23,6 +23,14 @@ const ICONS = {
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
   sunset: 'M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M5 11l1.500 1.500M19 11l-1.500 1.500M8 21.500h8',
   close: 'M6 6l12 12M18 6 6 18',
+  undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  redo: 'm15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+  reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+  turnLeft: 'M2.5 2v6h6M2.66 15.57a10 10 0 1 0 .57-8.38',
+  turnRight: 'M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38',
+  trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',
+  swap: 'M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4',
 } as const
 export type Icon = keyof typeof ICONS
 

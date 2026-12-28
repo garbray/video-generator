@@ -1,5 +1,5 @@
 import {
-  Group, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, TextureLoader, Vector2,
+  BufferGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, TextureLoader, Vector2,
   type Material, type MeshStandardMaterial, type Object3D, type Texture,
 } from 'three'
 import { SHADOW_MARGIN, type Catalog, type Piece } from '../catalog'
@@ -27,6 +27,7 @@ export class FurnitureView {
   /** Materials copied per room, so each piece shows its own room's light. */
   private roomMaterials = new Map<string, { material: MeshStandardMaterial; room: string | null }>()
   private turn = 0
+  private outline: LineLoop | null = null
 
   constructor(private stage: Stage, private rig: LightingRig | null, private plan: Plan, private cat: Catalog, private url: (path: string) => string) {}
 
@@ -106,13 +107,43 @@ export class FurnitureView {
         return
       }
       o.userData.solid ??= o.material
-      const ghost = (o.userData.solid as MeshStandardMaterial).clone()
-      ghost.transparent = true
-      ghost.opacity = 0.8
-      if (!ok) ghost.emissive.set('#b3261e').multiplyScalar(0.45)
-      o.material = ghost
+      // Made once per mesh and reused for every move of the drag
+      const ghosts = (o.userData.ghosts ??= {}) as Record<'ok' | 'bad', MeshStandardMaterial>
+      const which = ok ? 'ok' : 'bad'
+      if (!ghosts[which]) {
+        const ghost = (o.userData.solid as MeshStandardMaterial).clone()
+        ghost.transparent = true
+        ghost.opacity = 0.8
+        if (!ok) ghost.emissive.set('#b3261e').multiplyScalar(0.45)
+        ghosts[which] = ghost
+      }
+      o.material = ghosts[which]
     })
     this.stage.invalidateShadows()
+  }
+
+  /** Outlines the chosen piece's footprint (or, on a wall, its face); null clears it. */
+  setSelected(itemId: string | null) {
+    this.outline?.removeFromParent()
+    this.outline = null
+    const placed = itemId ? this.placed.get(itemId) : undefined
+    if (placed) {
+      const { w, d, h } = placed.piece.size
+      const m = 0.04
+      const wall = placed.piece.mount === 'wall'
+      const ring = wall
+        ? [[-w / 2 - m, -h / 2 - m, 0.01], [w / 2 + m, -h / 2 - m, 0.01], [w / 2 + m, h / 2 + m, 0.01], [-w / 2 - m, h / 2 + m, 0.01]]
+        : [[-w / 2 - m, 0.02, -d / 2 - m], [w / 2 + m, 0.02, -d / 2 - m], [w / 2 + m, 0.02, d / 2 + m], [-w / 2 - m, 0.02, d / 2 + m]]
+      const geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(ring.flat(), 3))
+      const line = new LineLoop(geometry, new LineBasicMaterial({ color: '#3d6fd8', depthTest: false, toneMapped: false }))
+      line.renderOrder = 3
+      line.userData.shadow = true
+      // A wall piece's anchor is its back, at the wall
+      if (wall) line.position.z = d
+      placed.object.add(line)
+      this.outline = line
+    }
+    this.stage.invalidate()
   }
 
   /** Points every piece's materials at the current panoramas, after the light changed. */
