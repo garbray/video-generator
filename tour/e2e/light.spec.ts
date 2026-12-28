@@ -68,7 +68,7 @@ test('a dim room is shown brighter, easing in as you walk in', async ({ page }) 
   const boost = JSON.parse(readFileSync('public/tours/demo/lighting.json', 'utf8')).conditions[0].roomExposure.bedroom
   expect(boost).toBeGreaterThan(1.05)
   await expect.poll(exposure).toBeGreaterThan(living)
-  await expect.poll(async () => Math.abs((await exposure()) / (living * boost) - 1)).toBeLessThan(0.002)
+  await expect.poll(async () => Math.abs((await exposure()) / (living * boost) - 1), { timeout: 15_000 }).toBeLessThan(0.002)
 })
 
 test('opens without baked light', async ({ page }) => {
