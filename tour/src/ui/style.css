@@ -174,3 +174,14 @@ kbd { font: inherit; color: var(--muted); text-align: right; }
   .compare-range { order: 3; width: 100%; }
   .compare-bar select { flex: 1; max-width: none; }
 }
+
+/* Photos and credits */
+.photos { right: var(--pad); top: 76px; width: min(560px, calc(100vw - 2 * var(--pad))); padding: 10px 12px 12px; z-index: 3; }
+.photos-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.photos-head .rd-tabs { border: 0; padding: 0; overflow-x: auto; }
+.photo-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.photo-strip a { flex: none; scroll-snap-align: start; }
+.photo-strip img { display: block; height: 260px; max-width: 100%; object-fit: cover; border-radius: 8px; background: #f3f1ec; }
+.credits { color: var(--muted); font-size: 12px; text-decoration: none; padding: 4px 2px; text-shadow: 0 0 6px #fff; }
+.credits:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 720px) { .photo-strip img { height: 200px; } }

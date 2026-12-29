@@ -80,6 +80,7 @@ async function main() {
     if (p) player.walkTo({ x: p.x, z: p.z })
   }
   if (rig) addLightSwitch(chrome, rig)
+  chrome.photos(tour.photos.map(p => ({ room: p.room, url: url(p.url) })), () => player.room)
   const furnished = await furnish(stage, plan, tour, url, rig, player, chrome)
   const redesign = furnished && new Redesign(furnished.app, furnished.furniture, stage, player, input, chrome, furnished.thumb)
   input.onPress = at => redesign?.grab(at) ?? null

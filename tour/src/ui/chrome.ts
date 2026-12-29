@@ -31,6 +31,7 @@ export class Chrome {
   private rooms: HTMLElement
   private roomsButton: HTMLButtonElement
   private help: HTMLElement
+  private photoPanel: HTMLElement | null = null
   private toastBox = el('div', { class: 'toast', role: 'status', hidden: true })
   private toastTimer = 0
   private shownRoom: string | null | undefined
@@ -67,11 +68,13 @@ export class Chrome {
       this.topCentre, this.topRight, this.mapBox,
       this.bottomCentre,
       el('div', { class: 'bottom-right' }, this.help,
-        el('div', { class: 'bottom-right-row' }, el('span', { class: 'badge' }, 'Virtually staged'), !touch && helpButton)),
+        el('div', { class: 'bottom-right-row' },
+          el('a', { class: 'credits', href: 'credits.html', target: '_blank', rel: 'noopener' }, 'Credits'),
+          el('span', { class: 'badge' }, 'Virtually staged'), !touch && helpButton)),
       touch && this.stick(actions),
       this.toastBox)
     addEventListener('pointerdown', e => {
-      if (!(e.target as Element).closest?.('.menu, .place, .help, [aria-controls]')) this.closeMenus()
+      if (!(e.target as Element).closest?.('.menu, .place, .help, .photos, [aria-controls]')) this.closeMenus()
     })
   }
 
@@ -81,7 +84,7 @@ export class Chrome {
 
   /** Closes open menus; false when none was open. */
   closeMenus(): boolean {
-    const open = [this.rooms, this.help].filter(m => !m.hidden)
+    const open = [this.rooms, this.help, this.photoPanel].filter((m): m is HTMLElement => !!m && !m.hidden)
     for (const menu of open) {
       menu.hidden = true
       this.root.querySelector(`[aria-controls="${menu.id}"]`)?.setAttribute('aria-expanded', 'false')
@@ -131,6 +134,36 @@ export class Chrome {
       top.setAttribute('aria-pressed', String(!tilted))
       tilt.setAttribute('aria-pressed', String(tilted))
     }
+  }
+
+  /** Real photos of the flat, one room at a time, opening on the room the visitor is in. No photos, no button. */
+  photos(photos: { room: string; url: string }[], currentRoom: () => string | null) {
+    if (!photos.length) return
+    const rooms = this.plan.rooms.filter(r => photos.some(p => p.room === r.id))
+    const panel = el('div', { class: 'photos card', id: 'photos', role: 'dialog', 'aria-label': 'Photos', hidden: true })
+    const strip = el('div', { class: 'photo-strip', role: 'tabpanel' })
+    const tabs = rooms.map(r => el('button', { role: 'tab', 'aria-selected': 'false', onclick: () => show(r.id) }, r.name))
+    const show = (room: string) => {
+      tabs.forEach((t, i) => t.setAttribute('aria-selected', String(rooms[i].id === room)))
+      const name = this.plan.rooms.find(r => r.id === room)!.name
+      strip.replaceChildren(...photos.filter(p => p.room === room).map((p, i) =>
+        el('a', { href: p.url, target: '_blank', rel: 'noopener' }, el('img', { src: p.url, alt: `${name}, photo ${i + 1}`, loading: 'lazy' }))))
+    }
+    panel.append(
+      el('div', { class: 'photos-head' }, el('strong', {}, 'Photos'),
+        el('div', { class: 'rd-tabs', role: 'tablist', 'aria-label': 'Rooms' }, ...tabs)),
+      strip)
+    this.photoPanel = panel
+    const button = el('button', {
+      class: 'icon-button', 'aria-label': 'Photos', title: 'Photos', 'aria-expanded': 'false', 'aria-controls': 'photos',
+      onclick: () => {
+        const room = currentRoom()
+        if (panel.hidden) show(rooms.some(r => r.id === room) ? room! : rooms[0].id)
+        this.toggle(panel, button)
+      },
+    }, icon('photo'))
+    this.topRight.prepend(button)
+    this.root.append(panel)
   }
 
   toast(text: string) {

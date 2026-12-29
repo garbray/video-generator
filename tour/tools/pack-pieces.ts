@@ -6,6 +6,7 @@ import { dedup, meshopt, prune, simplify, textureCompress, weld } from '@gltf-tr
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { parseCatalog, type Piece } from '../src/catalog'
+import { writeCredits } from './credits'
 import { TEXTURES } from './fetch-pieces'
 
 const from = '.cache/pieces/out'
@@ -68,4 +69,5 @@ for (const p of sources) {
 }
 parseCatalog(pieces)
 writeFileSync(`${to}/catalog.json`, JSON.stringify(pieces, null, 1) + '\n')
+writeCredits()
 console.log(`packed ${pieces.length} pieces`)

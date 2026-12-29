@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { creditsHtml } from '../tools/credits'
 
 const root = new URL('../', import.meta.url)
 test.each(readdirSync(new URL('tours', root)))('published plan of %s matches its source', id => {
@@ -14,4 +15,8 @@ test.each(readdirSync(new URL('tours', root)))('published layouts of %s match th
     const read = (dir: string) => JSON.parse(readFileSync(new URL(`${dir}/${id}/layouts/${key}.json`, root), 'utf8'))
     expect(read('public/tours')).toEqual(read('tours'))
   }
+})
+
+test('credits are up to date with the catalogue, textures and skies', () => {
+  expect(readFileSync('public/credits.html', 'utf8')).toBe(creditsHtml())
 })

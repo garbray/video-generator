@@ -1,6 +1,7 @@
 // Copies a tour's hand-written files into public/ and lists its styles in tour.json: tsx tools/publish-tour.ts <tour>
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { writeCredits } from './credits'
 
 export function publishTour(tour: string) {
   const from = `tours/${tour}`
@@ -16,6 +17,7 @@ export function publishTour(tour: string) {
     layouts: styles.map(({ key, label }) => ({ key, label, url: `layouts/${key}.json`, thumb: null })),
   }
   writeFileSync(`${to}/tour.json`, JSON.stringify(tourJson, null, 2) + '\n')
+  writeCredits()
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) publishTour(process.argv[2] ?? 'demo')
