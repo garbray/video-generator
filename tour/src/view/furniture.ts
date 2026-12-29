@@ -23,6 +23,8 @@ export class FurnitureView {
   onError: (pieceId: string) => void = () => {}
   private models = new Map<string, Promise<Object3D>>()
   private shadows = new Map<string, Promise<Texture>>()
+  /** One shadow plane geometry and material per piece, shared by every copy of it. */
+  private planes = new Map<string, Promise<{ geometry: PlaneGeometry; material: MeshBasicMaterial }>>()
   private placed = new Map<string, Placed>()
   /** Materials copied per room, so each piece shows its own room's light. */
   private roomMaterials = new Map<string, { material: MeshStandardMaterial; room: string | null }>()
@@ -30,7 +32,17 @@ export class FurnitureView {
   private outline: LineLoop | null = null
   private wallVisible = true
 
-  constructor(private stage: Stage, private rig: LightingRig | null, private plan: Plan, private cat: Catalog, private url: (path: string) => string) {}
+  /** `share`: another view whose loaded models and shadows this one reuses, e.g. the second side of a comparison. */
+  constructor(
+    private stage: Stage, private rig: LightingRig | null, private plan: Plan, private cat: Catalog, private url: (path: string) => string,
+    share?: FurnitureView,
+  ) {
+    if (share) {
+      this.models = share.models
+      this.shadows = share.shadows
+      this.planes = share.planes
+    }
+  }
 
   objectFor(itemId: string): Object3D | null { return this.placed.get(itemId)?.object ?? null }
 
@@ -133,8 +145,12 @@ export class FurnitureView {
 
   /** Outlines the chosen piece's footprint (or, on a wall, its face); null clears it. */
   setSelected(itemId: string | null) {
-    this.outline?.removeFromParent()
-    this.outline = null
+    if (this.outline) {
+      this.outline.removeFromParent()
+      this.outline.geometry.dispose()
+      ;(this.outline.material as LineBasicMaterial).dispose()
+      this.outline = null
+    }
     const placed = itemId ? this.placed.get(itemId) : undefined
     if (placed) {
       const { w, d, h } = placed.piece.size
@@ -222,11 +238,17 @@ export class FurnitureView {
   }
 
   private async shadowPlane(piece: Piece): Promise<Mesh> {
-    const map = await this.shadow(piece)
-    const plane = new Mesh(
-      new PlaneGeometry(piece.size.w + 2 * SHADOW_MARGIN, piece.size.d + 2 * SHADOW_MARGIN),
-      new MeshBasicMaterial({ map, transparent: true, depthWrite: false, color: '#ffffff', toneMapped: false }),
-    )
+    let parts = this.planes.get(piece.id)
+    if (!parts) {
+      parts = this.shadow(piece).then(map => ({
+        geometry: new PlaneGeometry(piece.size.w + 2 * SHADOW_MARGIN, piece.size.d + 2 * SHADOW_MARGIN),
+        material: new MeshBasicMaterial({ map, transparent: true, depthWrite: false, color: '#ffffff', toneMapped: false }),
+      }))
+      this.planes.set(piece.id, parts)
+      parts.catch(() => this.planes.delete(piece.id))
+    }
+    const { geometry, material } = await parts
+    const plane = new Mesh(geometry, material)
     plane.rotation.x = -Math.PI / 2
     plane.position.y = SHADOW_HEIGHT
     plane.renderOrder = 1

@@ -31,6 +31,7 @@ const ICONS = {
   trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',
   swap: 'M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16',
   edit: 'M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4',
+  compare: 'M12 3v18M4 6h5v12H4ZM15 6h5v12h-5Z',
 } as const
 export type Icon = keyof typeof ICONS
 

@@ -156,3 +156,21 @@ kbd { font: inherit; color: var(--muted); text-align: right; }
   .style { min-width: 0; padding: 4px 8px 6px; }
 }
 .segment { white-space: nowrap; }
+
+/* Comparison */
+.compare { inset: 0; pointer-events: none; }
+.compare-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #fff; box-shadow: 0 0 6px #0005; }
+.compare-handle { position: absolute; top: 50%; left: -21px; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: var(--paper);
+  box-shadow: var(--shadow); pointer-events: auto; cursor: ew-resize; touch-action: none; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.compare-handle i { width: 0; height: 0; border-block: 6px solid transparent; }
+.compare-handle i:first-child { border-right: 7px solid var(--ink); }
+.compare-handle i:last-child { border-left: 7px solid var(--ink); }
+.compare-bar { position: absolute; left: 50%; bottom: var(--pad); translate: -50%; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 10px; pointer-events: auto; }
+.compare-bar select { font: inherit; font-weight: 600; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); max-width: 40vw; }
+.compare-range { width: 140px; accent-color: var(--accent); }
+.comparing .rd-open, .comparing .bottom-centre, .comparing .map-box, .comparing .joystick { display: none; }
+@media (max-width: 720px) {
+  .compare-bar { left: var(--pad); right: var(--pad); translate: none; flex-wrap: wrap; justify-content: center; bottom: calc(var(--pad) + 40px); }
+  .compare-range { order: 3; width: 100%; }
+  .compare-bar select { flex: 1; max-width: none; }
+}

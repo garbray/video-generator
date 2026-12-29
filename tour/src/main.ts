@@ -12,6 +12,7 @@ import { Redesign } from './ui/redesign'
 import { el, icon, save } from './ui/dom'
 import './ui/style.css'
 import { Building } from './view/building'
+import { Compare } from './view/compare'
 import { FurnitureView } from './view/furniture'
 import { Input, type Ndc } from './view/input'
 import { LightingRig } from './view/lighting'
@@ -20,7 +21,7 @@ import { Player } from './view/player'
 import { Stage } from './view/stage'
 
 declare global {
-  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null; app: App | null; furniture: FurnitureView | null; redesign: Redesign | null; planView: PlanView } }
+  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null; app: App | null; furniture: FurnitureView | null; redesign: Redesign | null; planView: PlanView; compare: Compare | null } }
 }
 
 const FOV = { min: 35, max: 75 }
@@ -74,7 +75,7 @@ async function main() {
     stage.invalidate()
   }
   input.onTap = at => {
-    if (redesign?.tap(at) || planView.isOpen) return
+    if (compare?.isOpen || redesign?.tap(at) || planView.isOpen) return
     const p = floorPoint(stage, building, at)
     if (p) player.walkTo({ x: p.x, z: p.z })
   }
@@ -97,16 +98,32 @@ async function main() {
     // Keys held on the way in or out would walk the visitor on their own
     input.clear()
   }
+  const compare = furnished?.compare ?? null
+  if (compare) {
+    const button = chrome.button('compare', 'Compare', () => {
+      planView.leave()
+      redesign?.close()
+      void compare.start(...compare.defaults())
+    })
+    chrome.topRight.prepend(button)
+    compare.onChange = open => {
+      chrome.root.classList.toggle('comparing', open)
+      button.disabled = open
+      input.clear()
+      if (!open) canvas.focus({ preventScroll: true })
+    }
+  }
   const tilted = planView.setTilted.bind(planView)
   planView.setTilted = v => { tilted(v); showPlan(planView.isOpen, v) }
   addEventListener('keydown', e => {
     if (e.key !== 'Escape' || chrome.closeMenus() || redesign?.escape()) return
-    if (planView.isOpen) planView.leave()
+    if (compare?.isOpen) compare.stop()
+    else if (planView.isOpen) planView.leave()
     else player.stop()
   })
 
   stage.onFrame(dt => {
-    if (!planView.isOpen && player.update(dt, input.move)) stage.invalidate()
+    if (!planView.isOpen && !compare?.isOpen && player.update(dt, input.move)) stage.invalidate()
     if (rig?.adapt(player.room, dt)) stage.invalidate()
     player.apply(stage.camera)
     chrome.place(player.pos.x, player.pos.z, player.yaw, player.room)
@@ -115,7 +132,7 @@ async function main() {
   })
 
   player.goTo(plan.rooms.find(r => r.type === 'living')?.id ?? plan.rooms[0].id)
-  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig, app: furnished?.app ?? null, furniture: furnished?.furniture ?? null, redesign, planView }
+  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig, app: furnished?.app ?? null, furniture: furnished?.furniture ?? null, redesign, planView, compare }
   stage.start()
   loading.remove()
   root.dataset.ready = ''
@@ -161,17 +178,20 @@ async function furnish(stage: Stage, plan: Plan, tour: Tour, url: (path: string)
     chrome.toast(`The ${cat.get(id)?.label.toLowerCase() ?? 'piece'} could not be loaded`)
   }
   stage.scene.add(furniture.group)
+  // The second side of a comparison, reusing the models already loaded
+  const other = new FurnitureView(stage, rig, plan, cat, pieceUrl, furniture)
   if (rig) {
     const light = rig.onChange
-    rig.onChange = (lightmap, intensity) => { light(lightmap, intensity); furniture.applyLight() }
+    rig.onChange = (lightmap, intensity) => { light(lightmap, intensity); furniture.applyLight(); other.applyLight() }
   }
   const app = new App(stage, player, chrome, furniture, cat, plan, tour.layouts.map((l, i) => ({ key: l.key, label: l.label, design: designs[i] })), new DraftStore(tour.id))
-  app.onStyle = chrome.styleSwitcher(tour.layouts.map(l => ({ ...l, thumb: l.thumb && url(l.thumb) })), key => app.setStyle(key))
+  app.onStyle = chrome.styleSwitcher(tour.layouts.map(l => ({ ...l, thumb: l.thumb && url(l.thumb) })), key => { if (!compare.isOpen) void app.setStyle(key) })
+  const compare = new Compare(stage, app, furniture, other, chrome.root)
   app.onStyle(app.styleKey)
   await app.setDesign(app.design)
   const rest = () => app.styles.slice(1).forEach(s => furniture.preload(s.design))
   'requestIdleCallback' in window ? requestIdleCallback(rest) : setTimeout(rest, 1000)
-  return { app, furniture, thumb: (p: Piece) => pieceUrl(p.thumb) }
+  return { app, furniture, compare, thumb: (p: Piece) => pieceUrl(p.thumb) }
 }
 
 /** One button that offers whichever light is not showing. */

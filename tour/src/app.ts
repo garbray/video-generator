@@ -38,6 +38,13 @@ export class App {
   /** Undo and redo for the style on show. */
   get history(): History { return this.histories.get(this.styleKey)! }
 
+  /** A style's redesigned layout, or null when it is as published. */
+  draftOf(key: string): Design | null {
+    const current = this.histories.get(key)?.current
+    const published = this.styles.find(s => s.key === key)?.design
+    return current && JSON.stringify(current) !== JSON.stringify(published) ? current : null
+  }
+
   get published(): Design { return this.styles.find(s => s.key === this.styleKey)!.design }
 
   async setDesign(d: Design): Promise<void> {
