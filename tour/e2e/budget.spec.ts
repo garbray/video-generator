@@ -95,7 +95,7 @@ test.describe('production build', () => {
 
   test.beforeAll(async () => {
     execSync('pnpm build', { stdio: 'pipe' })
-    preview = spawn('pnpm', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' })
+    preview = spawn('pnpm', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' })
     for (let i = 0; i < 100; i++) {
       try {
         if ((await fetch(`http://localhost:${PORT}/`)).ok) return
