@@ -15,11 +15,12 @@ import { Building } from './view/building'
 import { FurnitureView } from './view/furniture'
 import { Input, type Ndc } from './view/input'
 import { LightingRig } from './view/lighting'
+import { PlanView } from './view/planView'
 import { Player } from './view/player'
 import { Stage } from './view/stage'
 
 declare global {
-  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null; app: App | null; furniture: FurnitureView | null; redesign: Redesign | null } }
+  interface Window { __tour?: { stage: Stage; player: Player; plan: Plan; rig: LightingRig | null; app: App | null; furniture: FurnitureView | null; redesign: Redesign | null; planView: PlanView } }
 }
 
 const FOV = { min: 35, max: 75 }
@@ -44,8 +45,11 @@ async function main() {
   const input = new Input(canvas)
   const roomName = (id: string | null) => plan.rooms.find(r => r.id === id)?.name ?? ''
   const chrome = new Chrome(plan, {
-    goTo: room => { player.goTo(room); stage.invalidate() },
-    walkTo: room => { if (!player.walkToRoom(room)) chrome.toast(`There is no clear way to the ${roomName(room).toLowerCase()}`) },
+    goTo: room => { planView.leave(); player.goTo(room); stage.invalidate() },
+    walkTo: room => {
+      planView.leave()
+      if (!player.walkToRoom(room)) chrome.toast(`There is no clear way to the ${roomName(room).toLowerCase()}`)
+    },
     photo: async () => {
       try {
         save(await stage.snapshot(3840), `${plan.name} - ${roomName(player.room)}.jpg`)
@@ -58,14 +62,19 @@ async function main() {
   root.append(chrome.root)
 
   const perPixel = () => ((stage.camera.fov * Math.PI) / 180 / stage.size.height) * (touch ? 1.6 : 1.1)
-  input.onLook = (dx, dy) => { player.look(dx * perPixel(), dy * perPixel()); stage.invalidate() }
+  input.onLook = (dx, dy) => {
+    if (planView.isOpen) planView.look(dx)
+    else player.look(dx * perPixel(), dy * perPixel())
+    stage.invalidate()
+  }
   input.onZoom = factor => {
+    if (planView.isOpen) return planView.zoomBy(factor)
     stage.camera.fov = Math.max(FOV.min, Math.min(FOV.max, stage.camera.fov * factor))
     stage.camera.updateProjectionMatrix()
     stage.invalidate()
   }
   input.onTap = at => {
-    if (redesign?.tap(at)) return
+    if (redesign?.tap(at) || planView.isOpen) return
     const p = floorPoint(stage, building, at)
     if (p) player.walkTo({ x: p.x, z: p.z })
   }
@@ -73,18 +82,40 @@ async function main() {
   const furnished = await furnish(stage, plan, tour, url, rig, player, chrome)
   const redesign = furnished && new Redesign(furnished.app, furnished.furniture, stage, player, input, chrome, furnished.thumb)
   input.onPress = at => redesign?.grab(at) ?? null
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !chrome.closeMenus() && !redesign?.escape()) player.stop() })
+  const planView = new PlanView(stage, plan, building, rig, furnished?.furniture ?? null, player, chrome.root, room => {
+    planView.leave()
+    player.goTo(room)
+    stage.invalidate()
+  })
+  const showPlan = chrome.planControls({
+    open: () => planView.enter(),
+    tilted: v => planView.setTilted(v),
+    back: () => planView.leave(),
+  })
+  planView.onChange = open => {
+    showPlan(open, planView.tilted)
+    // Keys held on the way in or out would walk the visitor on their own
+    input.clear()
+  }
+  const tilted = planView.setTilted.bind(planView)
+  planView.setTilted = v => { tilted(v); showPlan(planView.isOpen, v) }
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || chrome.closeMenus() || redesign?.escape()) return
+    if (planView.isOpen) planView.leave()
+    else player.stop()
+  })
 
   stage.onFrame(dt => {
-    if (player.update(dt, input.move)) stage.invalidate()
+    if (!planView.isOpen && player.update(dt, input.move)) stage.invalidate()
     if (rig?.adapt(player.room, dt)) stage.invalidate()
     player.apply(stage.camera)
     chrome.place(player.pos.x, player.pos.z, player.yaw, player.room)
     redesign?.frame()
+    planView.frame()
   })
 
   player.goTo(plan.rooms.find(r => r.type === 'living')?.id ?? plan.rooms[0].id)
-  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig, app: furnished?.app ?? null, furniture: furnished?.furniture ?? null, redesign }
+  if (import.meta.env.DEV) window.__tour = { stage, player, plan, rig, app: furnished?.app ?? null, furniture: furnished?.furniture ?? null, redesign, planView }
   stage.start()
   loading.remove()
   root.dataset.ready = ''

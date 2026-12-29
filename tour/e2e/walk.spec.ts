@@ -16,7 +16,7 @@ test('W walks forward and stops at the wall', async ({ page }) => {
 test('choosing Bathroom moves the player', async ({ page }) => {
   await openTour(page)
   await page.getByRole('button', { name: 'Rooms' }).click()
-  await expect(page.getByText('8.3 m²')).toBeVisible()
+  await expect(page.locator('#rooms-menu').getByText('8.3 m²')).toBeVisible()
   await page.getByRole('button', { name: 'Go to Bathroom' }).click()
   expect((await where(page)).room).toBe('bathroom')
   await expect(page.getByTestId('room-name')).toHaveText('Bathroom')

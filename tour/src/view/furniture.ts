@@ -28,6 +28,7 @@ export class FurnitureView {
   private roomMaterials = new Map<string, { material: MeshStandardMaterial; room: string | null }>()
   private turn = 0
   private outline: LineLoop | null = null
+  private wallVisible = true
 
   constructor(private stage: Stage, private rig: LightingRig | null, private plan: Plan, private cat: Catalog, private url: (path: string) => string) {}
 
@@ -71,6 +72,7 @@ export class FurnitureView {
         object.userData = { itemId: item.id, piece: piece.id }
         if (piece.shadow) object.add(await this.shadowPlane(piece))
         if (turn !== this.turn) return
+        object.visible = piece.mount !== 'wall' || this.wallVisible
         placed = { item, piece, object, room: null }
         this.placed.set(item.id, placed)
         this.group.add(object)
@@ -120,6 +122,13 @@ export class FurnitureView {
       o.material = ghosts[which]
     })
     this.stage.invalidateShadows()
+  }
+
+  /** Shows or hides pictures and other wall pieces, e.g. hidden in the top-down plan. */
+  setWallVisible(visible: boolean) {
+    this.wallVisible = visible
+    for (const { piece, object } of this.placed.values()) if (piece.mount === 'wall') object.visible = visible
+    this.stage.invalidate()
   }
 
   /** Outlines the chosen piece's footprint (or, on a wall, its face); null clears it. */

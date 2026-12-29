@@ -127,3 +127,32 @@ kbd { font: inherit; color: var(--muted); text-align: right; }
   .redesigning .bottom-right { right: var(--pad); bottom: calc(46dvh + 10px); }
   .redesigning .bottom-centre, .redesigning .joystick, .redesigning .map-box { display: none; }
 }
+
+/* Floor plan */
+.map-box { cursor: pointer; }
+.map-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.top-centre { display: flex; gap: 10px; align-items: center; }
+.plan-bar { align-items: center; }
+.segments { display: flex; gap: 2px; }
+.segment { padding: 9px 14px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+.segment[aria-pressed='true'] { background: var(--accent-wash); color: var(--accent); }
+.segment.back { color: var(--ink); border-left: 1px solid var(--line); border-radius: 0 9px 9px 0; margin-left: 4px; }
+.plan-labels { inset: 0; pointer-events: none; }
+.plan-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); pointer-events: auto; display: grid; justify-items: center;
+  padding: 6px 11px; border-radius: 9px; background: var(--paper); box-shadow: var(--shadow); line-height: 1.2; white-space: nowrap; }
+.plan-label strong { font-weight: 650; font-size: 13px; }
+.plan-label small { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.plan-label:hover { color: var(--accent); }
+.planning .map-box { display: none; }
+@media (max-width: 720px) {
+  .plan-bar .segment { padding: 8px 10px; }
+  .planning .rd-open { display: none; }
+}
+.planning .joystick { display: none; }
+@media (max-width: 720px) {
+  /* Narrow screens: centre controls take a second row, and styles sit above the badge on the right */
+  .top-centre { top: calc(var(--pad) + 62px); }
+  .bottom-centre { left: auto; right: var(--pad); translate: none; bottom: calc(var(--pad) + 40px); }
+  .style { min-width: 0; padding: 4px 8px 6px; }
+}
+.segment { white-space: nowrap; }

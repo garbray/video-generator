@@ -111,6 +111,28 @@ export class Chrome {
     return (key: string) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(styles[i].key === key)))
   }
 
+  /** The minimap opens the floor plan; inside it, top and tilted views and a way back. Returns a function that shows the plan state. */
+  planControls(actions: { open(): void; tilted(v: boolean): void; back(): void }) {
+    Object.assign(this.mapBox, { role: 'button', tabIndex: 0, title: 'Floor plan' })
+    this.mapBox.setAttribute('aria-label', 'Floor plan')
+    this.mapBox.addEventListener('click', () => actions.open())
+    this.mapBox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); actions.open() } })
+    const view = (label: string, tilted: boolean) =>
+      el('button', { class: 'segment', 'aria-pressed': String(!tilted), onclick: () => actions.tilted(tilted) }, label)
+    const top = view('Top', false)
+    const tilt = view('Tilted', true)
+    const bar = el('div', { class: 'plan-bar bar', hidden: true },
+      el('div', { class: 'segments', role: 'group', 'aria-label': 'Floor plan view' }, top, tilt),
+      el('button', { class: 'segment back', onclick: () => actions.back() }, 'Back to walking'))
+    this.topCentre.prepend(bar)
+    return (open: boolean, tilted: boolean) => {
+      bar.hidden = !open
+      this.root.classList.toggle('planning', open)
+      top.setAttribute('aria-pressed', String(!tilted))
+      tilt.setAttribute('aria-pressed', String(tilted))
+    }
+  }
+
   toast(text: string) {
     this.toastBox.textContent = text
     this.toastBox.hidden = false

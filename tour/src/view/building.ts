@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial, RepeatWrapping, ShaderChunk, SRGBColorSpace, TextureLoader,
-  MeshBasicMaterial, type Object3D, type Texture,
+  MeshBasicMaterial, type Material, type Object3D, type Plane, type Texture,
 } from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -118,6 +118,15 @@ export class Building {
       const { key, room } = material.userData
       if (key !== 'glass' && key !== 'lamp') Object.assign(material, { lightMap: lightmap, lightMapIntensity: intensity })
       if (GLOSSY.has(key) && room) material.envMap = rig.envFor(room)
+      material.needsUpdate = true
+    }
+  }
+
+  /** Cuts every surface off above a level plane (the floor plan view); null puts them back. */
+  setCut(plane: Plane | null) {
+    const planes = plane ? [plane] : []
+    for (const material of [...this.materials.values(), ...this.core.map(m => m.material as Material)]) {
+      material.clippingPlanes = planes
       material.needsUpdate = true
     }
   }
