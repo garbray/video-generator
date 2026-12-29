@@ -1,3 +1,4 @@
+import { Vector2 } from 'three'
 import type { App } from '../app'
 import type { Design } from '../design/schema'
 import { el, icon } from '../ui/dom'
@@ -123,7 +124,10 @@ export class Compare {
   private draw = () => {
     const { renderer, scene } = this.stage
     const camera = this.stage.activeCamera
-    const { width, height } = this.stage.size
+    // In CSS pixels of the drawing buffer, which a saved photo makes larger than the canvas on screen
+    const buffer = renderer.getDrawingBufferSize(new Vector2())
+    const width = buffer.x / renderer.getPixelRatio()
+    const height = buffer.y / renderer.getPixelRatio()
     const at = Math.round(width * this.split)
     renderer.setScissorTest(true)
     for (const [view, x, w] of [[this.left, 0, at], [this.right, at, width - at]] as const) {

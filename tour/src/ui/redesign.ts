@@ -71,7 +71,8 @@ export class Redesign {
 
     app.onDesign = () => this.refresh()
     const style = app.onStyle
-    app.onStyle = key => { style(key); this.select(null); this.refresh() }
+    // A drag cannot carry a piece from one style into another
+    app.onStyle = key => { style(key); this.input.cancelGrab(); this.select(null); this.refresh() }
     addEventListener('keydown', this.keys)
   }
 
@@ -130,6 +131,7 @@ export class Redesign {
     const offset = under && !wall ? { x: start.x - under.x, z: start.z - under.z } : { x: 0, z: 0 }
     let trial: Item | null = null
     let reason: Reason | null = null
+    const key = this.app.design.key
     this.select(id)
     return {
       move: ndc => {
@@ -144,6 +146,11 @@ export class Redesign {
       drop: () => {
         this.furniture.setGhost(id, null, true)
         if (!trial) return
+        // The layout may have changed under the drag (an undo, say): check against the one there now
+        const now = this.itemOf(id)
+        if (this.app.design.key !== key || !now || now.piece !== start.piece) return
+        // 'outside' means no wall to hang on, which no change elsewhere can fix
+        if (reason !== 'outside') reason = checkItem(this.app.plan, this.app.cat, this.app.design, trial)
         if (reason) this.chrome.toast(REASON_TEXT[reason])
         else void this.app.edit(this.replace(trial))
       },

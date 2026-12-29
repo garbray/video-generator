@@ -119,3 +119,31 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const)
     await page.getByRole('button', { name: 'Tilted' }).click()
     expect(await reach(page)).toBeLessThan(1)
   })
+
+test('pictures hidden in the top view cannot be grabbed', async ({ page }) => {
+  await openPlan(page)
+  await page.getByRole('button', { name: 'Redesign' }).click()
+  // The middle of the picture's frame, which is right under the camera's line of sight
+  const at = await page.evaluate(() => {
+    const { stage, furniture } = window.__tour!
+    const art = furniture!.objectFor('art-living')!
+    art.updateWorldMatrix(true, true)
+    const P = stage.camera.position.constructor as new (x: number, y: number, z: number) => typeof stage.camera.position
+    const sum = new P(0, 0, 0)
+    let n = 0
+    art.traverse(o => {
+      const mesh = o as any
+      if (!mesh.isMesh || mesh.userData.shadow) return
+      mesh.geometry.computeBoundingBox()
+      sum.add(mesh.geometry.boundingBox.getCenter(new P(0, 0, 0)).applyMatrix4(mesh.matrixWorld))
+      n++
+    })
+    const v = sum.multiplyScalar(1 / n).project(stage.activeCamera)
+    return { x: v.x, y: v.y }
+  })
+  // While visible it is what a press there picks, so the test aims at it
+  await page.evaluate(() => window.__tour!.furniture!.setWallVisible(true))
+  expect(await page.evaluate(at => window.__tour!.furniture!.pick(at), at)).toBe('art-living')
+  await page.evaluate(() => window.__tour!.furniture!.setWallVisible(false))
+  expect(await page.evaluate(at => window.__tour!.furniture!.pick(at), at)).not.toBe('art-living')
+})

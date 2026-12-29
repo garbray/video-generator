@@ -241,3 +241,65 @@ test.describe('phone', () => {
     expect(await y()).toBeGreaterThan(40)
   })
 })
+
+/** Starts dragging a piece to `to` and leaves the button held. */
+async function hold(page: Page, id: string, to: { x: number; z: number }) {
+  const { from, to: at } = await dragPoints(page, id, to)
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(at.x, at.y, { steps: 6 })
+  await expect.poll(() => page.evaluate(id => {
+    const it = window.__tour!.app!.design.items.find(i => i.id === id)!
+    const p = window.__tour!.furniture!.objectFor(id)!.position
+    return Math.hypot(p.x - it.x, p.z - it.z)
+  }, id)).toBeGreaterThan(0.1)
+}
+
+const problems = (page: Page) => page.evaluate(() => {
+  const { app } = window.__tour!
+  return (window as any).__checkDesign ? null : app!.design
+}).then(async design => {
+  const { checkDesign } = await import('../src/design/placement')
+  const { parseCatalog } = await import('../src/catalog')
+  const { parsePlan } = await import('../src/plan/schema')
+  const { readFileSync } = await import('node:fs')
+  const cat = parseCatalog(JSON.parse(readFileSync('public/catalog/catalog.json', 'utf8')))
+  const plan = parsePlan(JSON.parse(readFileSync('public/tours/demo/plan.json', 'utf8')))
+  return checkDesign(plan, cat, design!)
+})
+
+test('undo during a drag never commits a clash', async ({ page }) => {
+  await openRedesign(page)
+  const side = await item(page, 'side')
+  await select(page, 'Walnut sofa')
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
+  // Where the sofa stood, free for now
+  await hold(page, 'side', { x: 2.0, z: 3.3 })
+  await page.keyboard.press('Control+z')
+  await expect.poll(async () => (await item(page, 'sofa')) !== null).toBe(true)
+  await page.mouse.up()
+  await page.waitForTimeout(300)
+  expect(await problems(page)).toEqual([])
+  expect(await item(page, 'side')).toEqual(side)
+})
+
+test('a style change during a drag leaves both styles alone', async ({ page }) => {
+  await openRedesign(page)
+  const side = await item(page, 'side')
+  // A spot that is free in both styles
+  const { to } = await dragPoints(page, 'side', { x: 1.0, z: 3.45 })
+  await hold(page, 'side', { x: 1.0, z: 3.45 })
+  await page.keyboard.press('2')
+  await expect.poll(() => page.evaluate(() => window.__tour!.app!.design.key)).toBe('minimalist')
+  await page.waitForTimeout(400)
+  await page.mouse.move(to.x + 2, to.y, { steps: 2 })
+  await page.mouse.move(to.x, to.y, { steps: 2 })
+  await page.mouse.up()
+  await page.waitForTimeout(300)
+  const minimalist = await page.evaluate(() => window.__tour!.app!.design.items.map(i => i.piece))
+  expect(minimalist).not.toContain('side-mid')
+  expect(await page.evaluate(() => window.__tour!.app!.history.canUndo)).toBe(false)
+  await page.getByRole('button', { name: 'Mid-century' }).click()
+  await expect.poll(() => page.evaluate(() => window.__tour!.app!.design.key)).toBe('midcentury')
+  expect(await item(page, 'side')).toEqual(side)
+})

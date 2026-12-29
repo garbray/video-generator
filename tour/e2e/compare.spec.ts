@@ -143,3 +143,23 @@ test('opening and closing ten times does not hold on to more geometry', async ({
   }
   expect(await geometries()).toBe(once)
 })
+
+test('a photo saved while comparing shows both sides', async ({ page }) => {
+  await openTour(page)
+  await place(page, ...LIVING)
+  await openCompare(page)
+  const dark = await page.evaluate(async () => {
+    const blob = await window.__tour!.stage.snapshot(1920)
+    const image = await createImageBitmap(blob)
+    const c = document.createElement('canvas')
+    Object.assign(c, { width: image.width, height: image.height })
+    const g = c.getContext('2d')!
+    g.drawImage(image, 0, 0)
+    // Points across the picture, top and bottom, both sides of the divider
+    return [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8], [0.5, 0.5]].filter(([x, y]) => {
+      const [r, gr, b] = g.getImageData(Math.floor(x * image.width), Math.floor(y * image.height), 1, 1).data
+      return r + gr + b < 30
+    })
+  })
+  expect(dark).toEqual([])
+})

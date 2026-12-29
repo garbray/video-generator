@@ -14,6 +14,12 @@ const RAD = Math.PI / 180
 /** Just above a rug (12 mm), so a piece standing on one still shows its shadow. */
 const SHADOW_HEIGHT = 0.014
 
+/** Whether an object and everything above it is visible. */
+function shown(o: Object3D | null): boolean {
+  for (; o; o = o.parent) if (!o.visible) return false
+  return true
+}
+
 interface Placed { item: Item; piece: Piece; object: Object3D; room: string | null }
 
 /** The furniture of one layout. Models load once and are reused; changing a layout only touches what differs. */
@@ -100,7 +106,8 @@ export class FurnitureView {
     const ray = new Raycaster()
     ray.setFromCamera(new Vector2(ndc.x, ndc.y), this.stage.activeCamera)
     for (const hit of ray.intersectObject(this.group, true)) {
-      if (hit.object.userData.shadow) continue
+      // Raycasting ignores visibility; a hidden picture is not there to grab
+      if (hit.object.userData.shadow || !shown(hit.object)) continue
       let o: Object3D | null = hit.object
       while (o && o.userData.itemId === undefined) o = o.parent
       if (o) return o.userData.itemId as string
